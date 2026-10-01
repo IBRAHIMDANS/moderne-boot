@@ -1,0 +1,106 @@
+Window.SetBackgroundTopColor(0.055, 0.063, 0.125);
+Window.SetBackgroundBottomColor(0.024, 0.027, 0.055);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+background = Sprite(Image("background.png").Scale(screen_w, screen_h));
+background.SetZ(-100);
+
+title_image = Image.Text("@OS_NAME@", 1, 1, 1, 1, "Sans Bold 28");
+title = Sprite(title_image);
+title.SetPosition(screen_w / 2 - title_image.GetWidth() / 2, screen_h * 0.42 - title_image.GetHeight() / 2, 10);
+
+bar_w = Math.Int(screen_w * 0.2);
+bar_x = Math.Int(screen_w / 2 - bar_w / 2);
+bar_y = Math.Int(screen_h * 0.52);
+track = Sprite(Image("track.png").Scale(bar_w, 4));
+track.SetPosition(bar_x, bar_y, 10);
+fill_image = Image("fill-@ACCENT@.png");
+fill = Sprite();
+fill.SetPosition(bar_x, bar_y, 11);
+
+fun progress_callback(duration, progress) {
+  width = Math.Int(bar_w * progress);
+  if (width < 4) {
+    width = 4;
+  }
+  fill.SetImage(fill_image.Scale(width, 4));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+entry_w = 320;
+entry_h = 44;
+entry_x = Math.Int(screen_w / 2 - entry_w / 2);
+entry_y = Math.Int(screen_h * 0.62);
+entry = Sprite(Image("entry.png"));
+entry.SetPosition(entry_x, entry_y, 20);
+entry.SetOpacity(0);
+prompt = Sprite();
+prompt.SetOpacity(0);
+answer = Sprite();
+answer.SetOpacity(0);
+bullet_image = Image("bullet.png").Scale(10, 10);
+bullet_spacing = 16;
+
+fun show_prompt(text) {
+  prompt_image = Image.Text(text, 0.8, 0.82, 0.9, 1, "Sans 14");
+  prompt.SetImage(prompt_image);
+  prompt.SetPosition(screen_w / 2 - prompt_image.GetWidth() / 2, entry_y - prompt_image.GetHeight() - 12, 21);
+  prompt.SetOpacity(1);
+  entry.SetOpacity(1);
+}
+
+fun set_bullets(count) {
+  shown = count;
+  if (shown > 18) {
+    shown = 18;
+  }
+  start_x = screen_w / 2 - (shown * bullet_spacing) / 2 + 3;
+  for (i = 0; global.bullets[i] || i < shown; i++) {
+    if (!global.bullets[i]) {
+      global.bullets[i] = Sprite(bullet_image);
+    }
+    global.bullets[i].SetPosition(start_x + i * bullet_spacing, entry_y + entry_h / 2 - 5, 22);
+    if (i < shown) {
+      global.bullets[i].SetOpacity(1);
+    } else {
+      global.bullets[i].SetOpacity(0);
+    }
+  }
+}
+
+fun display_password_callback(text, bullet_count) {
+  show_prompt(text);
+  answer.SetOpacity(0);
+  set_bullets(bullet_count);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_question_callback(text, entry_text) {
+  show_prompt(text);
+  set_bullets(0);
+  answer_image = Image.Text(entry_text, 1, 1, 1, 1, "Sans 14");
+  answer.SetImage(answer_image);
+  answer.SetPosition(screen_w / 2 - answer_image.GetWidth() / 2, entry_y + entry_h / 2 - answer_image.GetHeight() / 2, 22);
+  answer.SetOpacity(1);
+}
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+fun display_normal_callback() {
+  prompt.SetOpacity(0);
+  entry.SetOpacity(0);
+  answer.SetOpacity(0);
+  set_bullets(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+message = Sprite();
+message.SetPosition(0, 0, 30);
+
+fun message_callback(text) {
+  message_image = Image.Text(text, 0.6, 0.62, 0.72, 1, "Sans 12");
+  message.SetImage(message_image);
+  message.SetPosition(screen_w / 2 - message_image.GetWidth() / 2, screen_h * 0.9, 30);
+}
+Plymouth.SetMessageFunction(message_callback);
