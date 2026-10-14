@@ -1,0 +1,14 @@
+#!/bin/sh
+cat <<'CFG'
+menuentry 'Ubuntu' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple' {
+	linux /vmlinuz
+}
+submenu 'Advanced options for Ubuntu' $menuentry_id_option 'gnulinux-advanced' {
+	menuentry 'Ubuntu, with Linux 6.8.0-155-generic' --class ubuntu $menuentry_id_option 'gnulinux-6.8.0' {
+		linux /vmlinuz-6.8.0-155-generic
+	}
+	menuentry 'Ubuntu, with Linux 6.8.0-155-generic (recovery mode)' --class ubuntu $menuentry_id_option 'gnulinux-6.8.0-recovery' {
+		linux /vmlinuz-6.8.0-155-generic single
+	}
+}
+CFG

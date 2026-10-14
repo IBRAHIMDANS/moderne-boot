@@ -1,0 +1,9 @@
+set default=0
+menuentry 'Ubuntu' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple' --unrestricted {
+	linux /vmlinuz
+}
+if [ "$grub_platform" = "efi" ]; then
+	menuentry 'Paramètres UEFI' $menuentry_id_option 'uefi-firmware' --unrestricted {
+		fwsetup
+	}
+fi

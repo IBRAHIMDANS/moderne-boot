@@ -1,0 +1,9 @@
+#!/bin/sh
+cat <<'CFG'
+menuentry "Memory test (memtest86+x64.efi)" --class memtest $menuentry_id_option 'memtest86+' {
+	linux /memtest86+x64.efi
+}
+menuentry 'Memory test (memtest86+x64.efi, serial console)' --class memtest $menuentry_id_option 'memtest86+-serial' {
+	linux /memtest86+x64.efi console=ttyS0,115200
+}
+CFG

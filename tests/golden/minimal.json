@@ -1,0 +1,626 @@
+{
+ "boot": [
+  "0o700",
+  "dir"
+ ],
+ "boot/grub": [
+  "0o700",
+  "dir"
+ ],
+ "boot/grub/grub.cfg": [
+  "0o600",
+  "01903bcba1990d043ebacca2573c10378009a4c6a57f0cc4e4e624ceb2b25333"
+ ],
+ "boot/grub/themes": [
+  "0o700",
+  "dir"
+ ],
+ "boot/grub/themes/Moderne": [
+  "0o700",
+  "dir"
+ ],
+ "boot/grub/themes/Moderne/hud": [
+  "0o700",
+  "dir"
+ ],
+ "boot/grub/themes/Moderne/hud/background.png": [
+  "0o600",
+  "(3840, 2160):1585dd275c1e0a2a91531606e0664ca4875c788de5d658ffcd94252262396054"
+ ],
+ "boot/grub/themes/Moderne/hud/icons": [
+  "0o700",
+  "dir"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/arch.png": [
+  "0o600",
+  "(48, 48):2e0eadf47ed2bf7bbaa8e9ae78d426d3d50f9cc5b2ee2dfde643628e4e8254cb"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/debian.png": [
+  "0o600",
+  "(48, 48):4854f90aaa9fc2b43f70877cdee46b6013b4ac55098f3e9c8fd7bc7256ca01c2"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/efi.png": [
+  "0o600",
+  "(48, 48):0ba5a1c0eac56d9189daa37f8b736d8903ac21c85934ce0c6ee6442a46b1e0ba"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/elementary.png": [
+  "0o600",
+  "(48, 48):b65de69239b9bf04899e45748bf9893fe9d29d589dec85f0a59db756773f29d3"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/endeavouros.png": [
+  "0o600",
+  "(48, 48):2e0eadf47ed2bf7bbaa8e9ae78d426d3d50f9cc5b2ee2dfde643628e4e8254cb"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/fedora.png": [
+  "0o600",
+  "(48, 48):d4eed3098117bac962a20a48609c06393bf9a611f961a39b2fb4b9f4df7d1ea0"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/gnu-linux.png": [
+  "0o600",
+  "(48, 48):02783a6a5a5197aa2045ad795b55f54cd5fffd982dd0423aa53779d38f53e004"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/halt.png": [
+  "0o600",
+  "(48, 48):0bdf8f3beff576779e22cb7966183d276af756ae5b0c2a3b577f966e56f8b7d1"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/kali.png": [
+  "0o600",
+  "(48, 48):e635fc3f63c056f4b890b01b3f2c2c99668da5a75103e8a41efd3ce676f6e5dc"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/linux.png": [
+  "0o600",
+  "(48, 48):02783a6a5a5197aa2045ad795b55f54cd5fffd982dd0423aa53779d38f53e004"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/linuxmint.png": [
+  "0o600",
+  "(48, 48):8635f01e863bf22034883d4d3268813538fb64885b35af52ff688c98be216c32"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/manjaro.png": [
+  "0o600",
+  "(48, 48):d5ce9e05b3b300a9d4447fc4b59b11898cedccf0890929f3d91a92443858313b"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/memtest.png": [
+  "0o600",
+  "(48, 48):6382fe3a2419c72f81a593d26508e7b9ff1fb4d2bf30372427d72fbb3f187386"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/mint.png": [
+  "0o600",
+  "(48, 48):8635f01e863bf22034883d4d3268813538fb64885b35af52ff688c98be216c32"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/opensuse-leap.png": [
+  "0o600",
+  "(48, 48):5c51dcdd9aff9093c8208a865509f113f12731f5d233e20b9bd2cd626192bb82"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/opensuse-tumbleweed.png": [
+  "0o600",
+  "(48, 48):5c51dcdd9aff9093c8208a865509f113f12731f5d233e20b9bd2cd626192bb82"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/opensuse.png": [
+  "0o600",
+  "(48, 48):5c51dcdd9aff9093c8208a865509f113f12731f5d233e20b9bd2cd626192bb82"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/os.png": [
+  "0o600",
+  "(48, 48):02783a6a5a5197aa2045ad795b55f54cd5fffd982dd0423aa53779d38f53e004"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/pop-os.png": [
+  "0o600",
+  "(48, 48):970d03744d5efeda8d55a9dcf4eb8c5d1715018fe80401e10f0c63cae3da2939"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/pop.png": [
+  "0o600",
+  "(48, 48):970d03744d5efeda8d55a9dcf4eb8c5d1715018fe80401e10f0c63cae3da2939"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/pop_os.png": [
+  "0o600",
+  "(48, 48):970d03744d5efeda8d55a9dcf4eb8c5d1715018fe80401e10f0c63cae3da2939"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/poweroff.png": [
+  "0o600",
+  "(48, 48):0bdf8f3beff576779e22cb7966183d276af756ae5b0c2a3b577f966e56f8b7d1"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/reboot.png": [
+  "0o600",
+  "(48, 48):8006414d0814fb2f25a6b6602162a422d934d0011758eadbc9d4f2da234eb642"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/recovery.png": [
+  "0o600",
+  "(48, 48):4ea1331dd287f54662a6287f1827612942c5e8317ca688a68f4dd4715c33ecd3"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/restart.png": [
+  "0o600",
+  "(48, 48):8006414d0814fb2f25a6b6602162a422d934d0011758eadbc9d4f2da234eb642"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/shutdown.png": [
+  "0o600",
+  "(48, 48):0bdf8f3beff576779e22cb7966183d276af756ae5b0c2a3b577f966e56f8b7d1"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/theme.png": [
+  "0o600",
+  "(48, 48):14b208c289f1550f362ff9cab1f2f2648f7775370c9538ec052079f460804491"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/ubuntu.png": [
+  "0o600",
+  "(48, 48):1f30e5e7777cd24052de719485a28d4b0523b27e2185d88c38c4555a7fa6db86"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/uefi-firmware.png": [
+  "0o600",
+  "(48, 48):0ba5a1c0eac56d9189daa37f8b736d8903ac21c85934ce0c6ee6442a46b1e0ba"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/windows.png": [
+  "0o600",
+  "(48, 48):2b68c80113b73de8e27f664e10242e0ffad6a44eeedf7d6a3a4e8220510555d2"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/windows10.png": [
+  "0o600",
+  "(48, 48):2b68c80113b73de8e27f664e10242e0ffad6a44eeedf7d6a3a4e8220510555d2"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/windows11.png": [
+  "0o600",
+  "(48, 48):2b68c80113b73de8e27f664e10242e0ffad6a44eeedf7d6a3a4e8220510555d2"
+ ],
+ "boot/grub/themes/Moderne/hud/item_c.png": [
+  "0o600",
+  "(32, 32):ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+ ],
+ "boot/grub/themes/Moderne/hud/item_e.png": [
+  "0o600",
+  "(16, 32):e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+ ],
+ "boot/grub/themes/Moderne/hud/item_n.png": [
+  "0o600",
+  "(32, 16):e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+ ],
+ "boot/grub/themes/Moderne/hud/item_ne.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/item_nw.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/item_s.png": [
+  "0o600",
+  "(32, 16):e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+ ],
+ "boot/grub/themes/Moderne/hud/item_se.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/item_sw.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/item_w.png": [
+  "0o600",
+  "(16, 32):e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_c.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_e.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_n.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_ne.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_nw.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_s.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_se.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_sw.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/menu_w.png": [
+  "0o600",
+  "(16, 16):5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+ ],
+ "boot/grub/themes/Moderne/hud/moderne_bold_40.pf2": [
+  "0o600",
+  "124432a68aa72a4a830e59421b0f68ef721e49bc1e3b5dddf30d87bf6e905487"
+ ],
+ "boot/grub/themes/Moderne/hud/moderne_bold_44.pf2": [
+  "0o600",
+  "865cf713147b0952fb34a0441f29c9129515bae7b57980b2e5fca8675746a5fd"
+ ],
+ "boot/grub/themes/Moderne/hud/moderne_bold_80.pf2": [
+  "0o600",
+  "fbde0fcf9c1fbc9529a670e724f3376f3432aab82c6589cc57c14e38387baf24"
+ ],
+ "boot/grub/themes/Moderne/hud/moderne_regular_32.pf2": [
+  "0o600",
+  "eb9249476f995d4c5e0b053d983e53b29fb85e2318fc985ad65eaf468d46aa2e"
+ ],
+ "boot/grub/themes/Moderne/hud/moderne_regular_40.pf2": [
+  "0o600",
+  "3bdb5a662629347fd29ba6111393856a357a02c003c24c75eccf1bb43a61516a"
+ ],
+ "boot/grub/themes/Moderne/hud/moderne_regular_44.pf2": [
+  "0o600",
+  "3231645535dfef2328f19b1ae30895bfd78c5264a158fbea34ed9c185cd689fd"
+ ],
+ "boot/grub/themes/Moderne/hud/modernemono_bold_112.pf2": [
+  "0o600",
+  "44ad812cf73a338cd2810a2e5cb6279baa23eae70daeb5473d5e29bb7f095abd"
+ ],
+ "boot/grub/themes/Moderne/hud/modernemono_bold_40.pf2": [
+  "0o600",
+  "c329c893bf47d0154f23fd675fc1e2cb3e42ae133483b529c84ded72900932d5"
+ ],
+ "boot/grub/themes/Moderne/hud/modernemono_bold_44.pf2": [
+  "0o600",
+  "c5a5fcc722c72b13a1bfa5b7a9a2a9fda22d47e890186c84ef9f69fdff67eb98"
+ ],
+ "boot/grub/themes/Moderne/hud/modernemono_regular_32.pf2": [
+  "0o600",
+  "12db555e7046397bde33c9d39421cff1109b8ceb65f237099bdd5d1275fad792"
+ ],
+ "boot/grub/themes/Moderne/hud/modernemono_regular_40.pf2": [
+  "0o600",
+  "2664eeadc5169f91577d848b2599c07890ff1b120f015b189493b25eaf58ae0a"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_c.png": [
+  "0o600",
+  "(4, 8):49a9dde403b90b7a1a7290ea8c9b7ea95f91972f0baa3b1fb44f003251e01020"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_e.png": [
+  "0o600",
+  "(6, 8):83a38367d93c54a3f9a1de2d173e4c0d7f82eeb72fe3d5fe31a36b9ae6ee5faf"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_n.png": [
+  "0o600",
+  "(4, 24):8f9c08b7c60c4cb43a66955992906d170720446d825bf4f7e53120598c805b2a"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_ne.png": [
+  "0o600",
+  "(6, 24):6eb1ccc85af896e114fbd7abfa8a80e942b521e59d15c23b06e53af0a5b9fe5e"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_nw.png": [
+  "0o600",
+  "(6, 24):ac4444a9428f47cab072900450ac503a73a6e4a2772777bfd912097bb2a782e2"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_s.png": [
+  "0o600",
+  "(4, 24):8a852a251fac9412aaf6d0ef0504df014aec5151aeaf8d504ce05942374ac3e8"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_se.png": [
+  "0o600",
+  "(6, 24):641e19227fe417248fc7125af3e8007ce569b5ab28136d350ef671b942f6b503"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_sw.png": [
+  "0o600",
+  "(6, 24):1e9a6f6693f336e9b79e6e2407eab775d9fa3f3d8c251fa70b9826cf225e36e9"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_bg_w.png": [
+  "0o600",
+  "(6, 8):503b2b026cbd3d73ba369b1e1313a3846358497006d24c09e4dc39ae6d965abb"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_c.png": [
+  "0o600",
+  "(4, 4):c3555b240de65c8924cccf2d75422d29eaefc9a5cbf5b110df188eed9aedf414"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_e.png": [
+  "0o600",
+  "(4, 4):bd7a98f070f1f312bdff51f5bc739b06b0d93daac8c9a099014aced51055e321"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_n.png": [
+  "0o600",
+  "(4, 2):ded0a4a0b56b2dbc7a2abc1043461d461f19575b093c5a609481199edd5aafde"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_ne.png": [
+  "0o600",
+  "(4, 2):ec952a9d298a356d27c59f3205cffd1c167bbc77539e9f8ec54f82cf3371f687"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_nw.png": [
+  "0o600",
+  "(4, 2):94f17f8db29afe47b91041650071f7ae93c5620ee23ea6735d77eb5187a7eb19"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_s.png": [
+  "0o600",
+  "(4, 2):22017ddbe168d92516484fdf597fbbf55f74fa3a60c58fff10abd15be87e7daf"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_se.png": [
+  "0o600",
+  "(4, 2):43fe909c97c59581d2efa1cd713379ec7899ac31e56065285776cd554160e5c9"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_sw.png": [
+  "0o600",
+  "(4, 2):2088eacca0b5bc939efc50c2d10b1bed6f555637a0a769fa73ff41e2f06c58c1"
+ ],
+ "boot/grub/themes/Moderne/hud/progress_fg_w.png": [
+  "0o600",
+  "(4, 4):e453ce4f3a518f82af127832e6caf574154494ac2d5f3610b0c517ebaa9d50af"
+ ],
+ "boot/grub/themes/Moderne/hud/ring_center.png": [
+  "0o600",
+  "(600, 600):e78a59a1737f20c99e9391b74691d46989f93fded8784bb5a755597835a7f3c1"
+ ],
+ "boot/grub/themes/Moderne/hud/ring_tick.png": [
+  "0o600",
+  "(12, 12):9adbb8ca58c040a76b67c0a4fc9db4c0e00aa72c94b9ed0856bfc284625f5d8a"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_c.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_e.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_n.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_ne.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_nw.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_s.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_se.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_sw.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_frame_w.png": [
+  "0o600",
+  "(2, 2):374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_c.png": [
+  "0o600",
+  "(4, 4):2825d958698653297311f39a5d20a59ebb16941d3c8dbb164843e27b1e49f21e"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_e.png": [
+  "0o600",
+  "(2, 4):2d3a30b69b8c6c66f9f4287ef27dc8c5bcf77bdb2bb738e7000322bbe1c94eb7"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_n.png": [
+  "0o600",
+  "(4, 6):39f628e03e0e2a4ec4c4215941307c00e43d2ac448da2fa66718c28ee6c4b46e"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_ne.png": [
+  "0o600",
+  "(2, 6):e1147de1e77e071eb42921576847a094c4677ab545871418ed80ba18da439b5f"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_nw.png": [
+  "0o600",
+  "(2, 6):449eacdbefe0c9a573cf62f3d302c76efe6508c91b829c9cd5b287b02c049177"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_s.png": [
+  "0o600",
+  "(4, 6):abc7f0c4d8da9592520d0345e76fe921fd99db865ab62a70245875e49ea3c8c7"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_se.png": [
+  "0o600",
+  "(2, 6):7c1825984ec6f8685ad622648a72251b26b673db76409dd73e892f644e740f91"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_sw.png": [
+  "0o600",
+  "(2, 6):1bade92f51d63812233f9269faea9b0767f4becdd44ff384e49e7a167787b59f"
+ ],
+ "boot/grub/themes/Moderne/hud/scroll_thumb_w.png": [
+  "0o600",
+  "(2, 4):2d3a30b69b8c6c66f9f4287ef27dc8c5bcf77bdb2bb738e7000322bbe1c94eb7"
+ ],
+ "boot/grub/themes/Moderne/hud/select_c.png": [
+  "0o600",
+  "(32, 32):9004d409668ee4ed6125f37f71149fc52b9228b1a7d8201ab06ef04edebaddad"
+ ],
+ "boot/grub/themes/Moderne/hud/select_e.png": [
+  "0o600",
+  "(16, 32):7c6bfbb0d17f0382004eaedf08013ac4608a9057c04146676906ca6eb1057243"
+ ],
+ "boot/grub/themes/Moderne/hud/select_n.png": [
+  "0o600",
+  "(32, 16):9ea6cc3a4cf3786af907f0a9ef271100d58a634637f676336c125cf4bfc16d26"
+ ],
+ "boot/grub/themes/Moderne/hud/select_ne.png": [
+  "0o600",
+  "(16, 16):ed2c868d09bebfe28462e6d47472c0b826390ef6d7898134ea014f547baccffd"
+ ],
+ "boot/grub/themes/Moderne/hud/select_nw.png": [
+  "0o600",
+  "(16, 16):95f250762a712a8dfb32ada0a1b98cfe0b4925282600a5f8f77db563d5c43c80"
+ ],
+ "boot/grub/themes/Moderne/hud/select_s.png": [
+  "0o600",
+  "(32, 16):2ae761a4e60b83b56bf5004ba03d6803f07196ee52d1854dc91fcd70745e9c22"
+ ],
+ "boot/grub/themes/Moderne/hud/select_se.png": [
+  "0o600",
+  "(16, 16):535cc7cc0eb79efca9e9787b2ab19510018da1b716feeef4488dff274d9afc6e"
+ ],
+ "boot/grub/themes/Moderne/hud/select_sw.png": [
+  "0o600",
+  "(16, 16):c75be5ea403a28840a64d85223ad1e1f7df57fc17853b0c39eeac332ec001e6c"
+ ],
+ "boot/grub/themes/Moderne/hud/select_w.png": [
+  "0o600",
+  "(16, 32):6495792dabfd27d56530462759d82372a8b4b49ad1c7cf817910f91b966aa11f"
+ ],
+ "boot/grub/themes/Moderne/hud/term_c.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_e.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_n.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_ne.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_nw.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_s.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_se.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_sw.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/term_w.png": [
+  "0o600",
+  "(96, 96):00b78d40ec46db5692efdf3bd664e94ee506b582a750ed0d7fb7b5f587925e3c"
+ ],
+ "boot/grub/themes/Moderne/hud/theme.txt": [
+  "0o600",
+  "d6838134d1776c9133727dd63e10edfa6290646f0b95ccdc16da3e80ea6ca79e"
+ ],
+ "etc": [
+  "0o700",
+  "dir"
+ ],
+ "etc/default": [
+  "0o700",
+  "dir"
+ ],
+ "etc/default/grub": [
+  "0o600",
+  "05edeb15ccbd4176c3ca90999e16a3651372f054e1e86194373f05502d28aedd"
+ ],
+ "etc/default/grub.bak-before-moderne": [
+  "0o600",
+  "c23cc07780179f6d999c87760bc352f9c123f9e032a4656db6f8bf4e526417a3"
+ ],
+ "etc/default/locale": [
+  "0o600",
+  "033252d5100cbb0028d7c15e075f63e4eb5ff7f1a923cd5cb547bcfd6b024f5b"
+ ],
+ "etc/grub.d": [
+  "0o700",
+  "dir"
+ ],
+ "etc/grub.d/00_header": [
+  "0o700",
+  "9a85098a149a5213fb00e9c58a8f57cf25d86958a41d0ac43140dbb8400142f9"
+ ],
+ "etc/grub.d/10_linux": [
+  "0o700",
+  "a80b17a99287a4f5a0780633b968dbfb8aa71efb0300de3ecd9ef7a62488e49a"
+ ],
+ "etc/grub.d/20_memtest86+": [
+  "0o700",
+  "c39944c5710376ff55e0b36d00e6b470256f264a38e3ffda81dcc5fe9fb1376e"
+ ],
+ "etc/grub.d/30_uefi-firmware": [
+  "0o600",
+  "16e99cc0a44774c0a09ce3210398a2fe3184158e8c0a6b9ae62d254b0cc004f7"
+ ],
+ "etc/grub.d/40_custom": [
+  "0o700",
+  "345bf7ee0047d7e60fee9157294b0d8d52e0f736c4590c1c124414a664bc3d2a"
+ ],
+ "etc/moderne-boot.conf": [
+  "0o600",
+  "204d0e4c0b557e2443c76e00f20b6c171cd3a24a1edb59203e107ed9fa2c097f"
+ ],
+ "etc/moderne-boot.disabled": [
+  "0o600",
+  "41f74c42bce152fb8314db9e265151c0fc1ef08257731e97aa6f1a34ea6a8b58"
+ ],
+ "etc/os-release": [
+  "0o600",
+  "02f38f223654d319c0da35e6b19c53005f4df0a7aa7c8b12c7ad33e79dd62c24"
+ ],
+ "etc/systemd": [
+  "0o700",
+  "dir"
+ ],
+ "etc/systemd/system": [
+  "0o700",
+  "dir"
+ ],
+ "etc/systemd/system/.keep": [
+  "0o600",
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ ],
+ "usr": [
+  "0o700",
+  "dir"
+ ],
+ "usr/share": [
+  "0o700",
+  "dir"
+ ],
+ "usr/share/plymouth": [
+  "0o700",
+  "dir"
+ ],
+ "usr/share/plymouth/themes": [
+  "0o700",
+  "dir"
+ ],
+ "usr/share/plymouth/themes/.keep": [
+  "0o600",
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ ],
+ "usr/share/plymouth/themes/moderne": [
+  "0o700",
+  "dir"
+ ],
+ "usr/share/plymouth/themes/moderne/background.png": [
+  "0o600",
+  "(1920, 1080):2540d2e60f1eaef81a31a2604d3a800d61cbfb8c133e003f110b8328f1748664"
+ ],
+ "usr/share/plymouth/themes/moderne/bullet.png": [
+  "0o600",
+  "(16, 16):565e3ee471793f53f615c0b43df5cecccfd9b707f3f0bba8584b4f2f80073c76"
+ ],
+ "usr/share/plymouth/themes/moderne/entry.png": [
+  "0o600",
+  "(320, 44):bdff3693dfc4ebeca5a2186571dba48df421fb3d2a86b27d326de0490ea40b0f"
+ ],
+ "usr/share/plymouth/themes/moderne/fill-hud.png": [
+  "0o600",
+  "(64, 4):bf8ff4b9c670161c400c94848407629d556e3912e7688c69971021547970edb8"
+ ],
+ "usr/share/plymouth/themes/moderne/moderne.plymouth": [
+  "0o600",
+  "faef5ca7cdc20d17a2818f16204705d879e86fefcb09b8af187db41521251a51"
+ ],
+ "usr/share/plymouth/themes/moderne/moderne.script": [
+  "0o600",
+  "c193bb2895704d27b39ac10ef54d201f4266920564a58bc7d93bb2f467dd28f8"
+ ],
+ "usr/share/plymouth/themes/moderne/track.png": [
+  "0o600",
+  "(64, 4):4681c8aaed9f3646bdcb51816022fe921fbd32cab461c414aa9e8ab1444828a5"
+ ]
+}
