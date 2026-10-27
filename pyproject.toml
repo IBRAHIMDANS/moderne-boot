@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moderne-boot"
+dynamic = ["version"]
+description = "Modern boot theme for GRUB, Plymouth and rEFInd, with a settings manager"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Ibrahima DANSOKO" }]
+requires-python = ">=3.9"
+optional-dependencies = { build = ["Pillow==12.1.1"] }
+
+[project.urls]
+Homepage = "https://github.com/IBRAHIMDANS/moderne-boot"
+
+[project.scripts]
+moderne-boot = "moderne_boot.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "moderne_boot.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+moderne_boot = ["data/**/*"]
