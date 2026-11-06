@@ -1,0 +1,256 @@
+# Moderne — a modern boot theme for GRUB, Plymouth and rEFInd
+
+[Version française](README.fr.md)
+
+A dark, minimal boot experience: gradient background, centered translucent menu, one icon per
+system, an accent color for the selection and the countdown, and a matching Plymouth splash so the
+whole boot sequence looks consistent.
+
+![Moderne GRUB theme](docs/screenshots/default.png)
+
+| Custom background | Plymouth (disk unlock) | rEFInd variant |
+| --- | --- | --- |
+| ![](docs/screenshots/custom-background.png) | ![](docs/screenshots/plymouth.png) | ![](docs/screenshots/refind.png) |
+
+## Features
+
+- **GRUB theme** with icons for Ubuntu, Windows, Debian, Fedora, Arch, Mint, Manjaro, Pop!_OS,
+  openSUSE, Kali, elementary, firmware, recovery, memtest, reboot and shut down (system logos in
+  their colors, or all monochrome)
+- **Short entry names**: « Ubuntu · advanced options », « Linux 6.8.0-155 · recovery »,
+  « Memory test » instead of the long default titles; memory test, advanced options and UEFI
+  settings can be hidden
+- **5 accent colors**: violet, blue (`bleu`), green (`vert`), orange, pink (`rose`)
+- **HiDPI / 4K** variant, picked automatically from the screen resolution
+- **6 languages** (en, fr, es, de, it, pt), detected from the system locale
+- **Menu sized to its entries**, with a scrollbar only when needed
+- **Windows detection** (os-prober) with a short « Windows » entry when it is the only other system
+- **Reboot / Shut down** entries, **remember last choice** (only where GRUB can save it)
+- **Custom background**, darkened automatically to keep the menu readable
+- **Plymouth splash** matching the theme, with progress bar, messages and password prompt for
+  encrypted disks
+- **rEFInd variant** with large OS tiles
+- One-command install and a clean uninstall that restores your previous settings
+
+## Settings manager
+
+After the first install, two tools are available on the system, so the downloaded folder is no longer
+needed:
+
+- **`moderne-boot`**: keyboard menus in the terminal (style, color, font, countdown, timeout,
+  language, title, background, icons, panel position, default system, hidden entries, edit
+  password, options, preview, test, export/import, apply, reboot into…, uninstall). Works over SSH.
+- **Moderne Boot** (applications menu, or `moderne-boot gui`): GTK 4 / libadwaita window with a
+  style preview and an « Exact preview » button that captures the real menu with the current
+  settings. « Apply » asks for the administrator password.
+
+- **`moderne-boot test`** (« Test » in both managers): builds the theme with the chosen settings
+  and opens the real GRUB menu, with this computer's entries, in a QEMU window. Nothing is changed
+  on the system. Needs `qemu-system-x86 ovmf xorriso mtools grub-efi-amd64-bin`.
+
+Settings can be exported to a file and imported on another computer.
+
+**Reboot into another system once**, without changing the default (uses `grub-reboot`):
+
+```bash
+moderne-boot entries          # list the menu entries
+moderne-boot reboot windows   # first entry containing "windows"
+```
+
+Also in the terminal menu and in the window's menu (« Reboot into… »).
+
+Keyboard shortcuts in the GRUB menu: `x` Windows, `t` Theme, `r` Reboot, `s` Shut down (same keys
+on QWERTY, AZERTY and QWERTZ keyboards). They are listed under the menu.
+
+Both read and write `/etc/moderne-boot.conf`: running `moderne-boot install` again without options keeps the
+previous settings. Variables given on the command line take priority over that file.
+
+## Switching theme at boot
+
+The menu has a **Theme** entry that opens Moderne / Moderne · Light / Sidebar / HUD. The choice reloads the menu
+immediately and is remembered for the next boots (only where GRUB can save it, see
+[Troubleshooting](#troubleshooting)). Disable with `STYLE_MENU=0`. The Plymouth splash keeps the
+style chosen at install time.
+
+## Styles
+
+Four layouts, picked with `STYLE=` at install time. The Plymouth splash follows the same style.
+
+| `moderne` (here with `COUNTDOWN=ring`) | `light` |
+| --- | --- |
+| ![moderne](docs/screenshots/style-moderne-ring.png) | ![light](docs/screenshots/style-light.png) |
+| **`sidebar`** | **`hud`** |
+| ![sidebar](docs/screenshots/style-sidebar.png) | ![hud](docs/screenshots/style-hud.png) |
+
+- **moderne**: glass panel, gradient background (default). `PANEL=left` or `right` moves it aside.
+- **light**: the same layout on a light background, dark text.
+- **sidebar**: full-height glass column on the left, starry constellation background.
+- **hud**: green terminal look, monospace font, circular countdown, corner brackets. `ACCENT` is ignored.
+
+## Install (GRUB + Plymouth)
+
+**With the Debian/Ubuntu package** (from the Releases page), then apply the theme from the manager:
+
+```bash
+sudo apt install ./moderne-boot_1.0.0_all.deb && moderne-boot
+```
+
+**With the single-file binary** (also on the Releases page, needs only Python 3):
+
+```bash
+chmod +x moderne-boot
+sudo ./moderne-boot install       # also copies itself to /usr/local/bin/moderne-boot
+```
+
+**From the sources**:
+
+```bash
+git clone https://github.com/IBRAHIMDANS/moderne-boot.git
+cd moderne-boot
+make bin                          # dist/moderne-boot
+sudo dist/moderne-boot install
+```
+
+Reboot to see it. Options are given as `KEY=value` after `install`:
+
+```bash
+sudo moderne-boot install ACCENT=bleu TIMEOUT=10
+sudo moderne-boot install STYLE=hud
+sudo moderne-boot install BACKGROUND=~/Pictures/wallpaper.jpg TITLE="Welcome"
+sudo moderne-boot install BACKGROUND=desktop ACCENT=wallpaper   # match the desktop wallpaper
+sudo moderne-boot install ACCENT='#3584e4'                      # any color
+```
+
+| Option | Values (default first) | Effect |
+| --- | --- | --- |
+| `STYLE` | `moderne`, `light`, `sidebar`, `hud` | Layout (see [Styles](#styles)) |
+| `COUNTDOWN` | `bar`, `ring` | Countdown shape for the `moderne` and `light` styles |
+| `PANEL` | `center`, `left`, `right` | Panel position for the `moderne` and `light` styles |
+| `ICONS` | `color`, `mono` | System logos in their colors (Windows blue, Ubuntu orange…) or all in the text color |
+| `FONT` | `inter`, `noto`, `dejavu` | Text font (`hud` always uses JetBrains Mono) |
+| `STYLE_MENU` | `1` / `0` | **Theme** entry in the GRUB menu to switch style at boot |
+| `INSTALL_APP` | `1` / `0` | Install the `moderne-boot` settings manager |
+| `ACCENT` | `violet`, `bleu`, `vert`, `orange`, `rose`, `auto`, `wallpaper`, `#rrggbb` | Selection and countdown color. `auto` follows the distribution (Ubuntu orange, Fedora blue…), `wallpaper` is taken from the background |
+| `BACKGROUND` | path to a PNG/JPG, or `desktop` | Your own background (darkened automatically). `desktop` uses the current GNOME, KDE or Xfce wallpaper, blurred, and follows it: when the wallpaper changes, the menu is updated at the next shutdown (`moderne-boot-sync.service`) |
+| `SEAMLESS` | `1` / `0` | Keep GRUB's video mode for Linux (`GRUB_GFXPAYLOAD_LINUX=keep`): no flicker before the splash |
+| `TITLE` | text | Custom title instead of « Choose an operating system » |
+| `THEME_LANG` | `auto`, `en`, `fr`, `es`, `de`, `it`, `pt` | Language of the texts |
+| `SCALE` | `auto`, `1`, `2` | `2` = 4K / HiDPI |
+| `GFXMODE` | e.g. `1920x1080` | Force GRUB's resolution |
+| `TIMEOUT` | `5` | Seconds before automatic boot |
+| `REMEMBER` | `auto`, `1`, `0` | Boot the last chosen entry (`auto`: only if `/boot` allows it) |
+| `OS_PROBER` | `1`, `0` | Detect other systems |
+| `SHORT_NAMES` | `1`, `0` | Short entry names: « Windows » instead of « Windows Boot Manager (on /dev/…) », « Ubuntu · advanced options », « Linux 6.8.0 · recovery », « Memory test », « UEFI settings » |
+| `HIDE_ENTRIES` | any of `memtest advanced firmware` | Entries to hide (space separated) |
+| `DEFAULT_ENTRY` | an entry title, e.g. `Windows` | Always boot this entry by default (`moderne-boot entries` lists the titles). Empty: last choice or first entry |
+| `EDIT_PASSWORD` | `0`, `1` | Ask for a password (user `admin`) before editing an entry (`e`) or opening the console (`c`). Booting stays free. The first time, give the hash in `EDIT_PASSWORD_HASH` (from `grub-mkpasswd-pbkdf2`); both managers do it for you |
+| `POWER_ENTRIES` | `1`, `0` | Reboot / Shut down entries |
+| `RECOVERY` | `1`, `0` | `0` hides the recovery mode entries |
+| `HIDE_MENU` | `0`, `1` | `1` hides the menu when there is a single system (Esc shows it) |
+| `MAX_VISIBLE` | `8` | Rows shown before scrolling |
+| `SHOW_VERSION` | `1`, `0` | GRUB version in the bottom-right corner |
+| `TUNE` | `0`, `1` | Short chime when the menu appears |
+| `PLYMOUTH` | `1`, `0` | Install the matching boot splash (skipped if Plymouth is absent) |
+
+Running `moderne-boot install` again replaces the previous install. Run it again after adding a system,
+so the menu is resized.
+
+### Uninstall
+
+```bash
+sudo moderne-boot uninstall
+```
+
+Restores `/etc/default/grub`, removes the theme, the added menu entries and the Plymouth theme, and
+puts back the original GRUB scripts. With the package, `sudo apt remove moderne-boot` does the same.
+
+Short names, hidden entries and the edit password work through small wrappers
+(`/etc/grub.d/*.moderne`) that run the original scripts, which are made non-executable. If a GRUB
+update makes an original executable again, its wrapper steps aside and the default names come back
+until the next install. If `grub-mkconfig` fails with the wrappers, the installer restores the
+originals by itself.
+
+## rEFInd variant
+
+rEFInd is another boot manager, showing large OS tiles side by side.
+
+```bash
+sudo apt install refind          # answer Yes to install it on the EFI partition
+sudo moderne-boot refind         # options: --accent, --scale, --timeout
+sudo moderne-boot refind --uninstall
+```
+
+rEFInd becomes the default boot entry; GRUB stays installed and reachable from it. To make GRUB
+the default again, use the firmware boot menu or `efibootmgr -o`.
+
+Limits: rEFInd is not translated and its fonts are ASCII only, so labels stay in English without
+accents. Its Ubuntu package is not signed by Microsoft: with Secure Boot enabled, install it with
+`sudo refind-install --shim /boot/efi/EFI/ubuntu/shimx64.efi` and enroll the key at the next boot.
+
+## Troubleshooting
+
+- **« error: sparse file not allowed » when choosing an entry**: GRUB cannot save its choice on
+  this disk (Btrfs, ZFS, LVM, RAID or encrypted `/boot`). `REMEMBER=auto` detects it; otherwise
+  reinstall with `REMEMBER=0`.
+- **Black screen or tiny text**: force the resolution with `GFXMODE=1920x1080` or `SCALE=1`.
+- **Windows missing**: install `os-prober` and run `moderne-boot install` again.
+- **Icon missing for a system**: list the classes used by your menu with
+  `sudo grep -o -- '--class [a-z0-9_-]*' /boot/grub/grub.cfg | sort -u`, then add
+  `<class>.png` to `boot/grub/themes/Moderne/<style>/icons/`, or add an alias in
+  `tools/build_assets/icons.py` and rebuild.
+- **Test Plymouth without rebooting**, from a text console (Ctrl+Alt+F3):
+  `sudo plymouthd; sudo plymouth --show-splash; sleep 5; sudo plymouth quit`
+
+## Development
+
+```
+src/moderne_boot/      the application (installer, entry filter, terminal menu, GTK window, VM test)
+tools/build_assets/    generates every image, font and icon into src/moderne_boot/data/
+themes/plymouth/       Plymouth script and theme sources
+packaging/             Debian package
+tests/                 unit tests and golden snapshots of a full install on a fake system
+```
+
+Requirements: Python 3 with Pillow 12.1.1 (`pip install Pillow==12.1.1`; other versions draw
+slightly different pixels), `grub-mkfont` (package `grub-common`) and the DejaVu, Noto Sans and
+JetBrains Mono fonts (Inter ships in `tools/fonts/`).
+
+```bash
+make test        # build the assets and run the tests
+make dist        # dist/moderne-boot, the .deb and the source archive, copied to ~/moderne-boot-dist
+make previews    # docs/screenshots, needs the `moderne-boot test` requirements
+PYTHONPATH=src python3 -m moderne_boot entries   # run from the sources
+```
+
+`tests/snapshot.py` rewrites the golden snapshots after an intended change.
+Pushing a `v*` tag builds the binary and the package and attaches them to a GitHub release.
+
+## Technical notes
+
+GRUB's theme engine has a few undocumented behaviours this theme works around:
+
+- **Progress bars are at least 28 px tall** (hard-coded in `gui_progress_bar.c`). The bar images
+  keep their top and bottom transparent so only a thin band is visible.
+- **The selected row is shifted by its box padding.** GRUB offsets an item's content by the
+  padding of its pixmap box; unselected items get a fully transparent box with the same padding
+  (`item_*.png`) so rows do not move while scrolling.
+- **Visible rows** = `(height + spacing - 2 × item_padding - item box pads - menu box pads) /
+  (item_height + spacing)`. The installer counts the top-level entries of `grub.cfg` and sizes the
+  menu with this formula.
+- **`grub-mkfont` appends the style to the font name** (`-n "Name Bold"` gives
+  « Name Bold Bold »), so fonts are generated with `-n Moderne`.
+- **Image components are drawn above the menu**: a dimming overlay cannot be used, so custom
+  backgrounds are darkened at install time instead.
+- **Plymouth scripts**: assignments inside a function are local, so persistent sprites live in
+  `global.*`. Images are scaled without 9-slicing, so the password field is drawn at its final size.
+- **rEFInd fonts** must have black glyphs: rEFInd inverts them to white over dark backgrounds.
+
+Tested in QEMU/OVMF with GRUB 2.12, Plymouth on Ubuntu 24.04 (kernel 6.8) and rEFInd 0.13.2.
+
+## License
+
+Made by [@ibrahimdans](https://github.com/IBRAHIMDANS) (Ibrahima DANSOKO).
+
+[MIT](LICENSE). System icons are simplified line drawings, not the official logos, except the Windows logo, a trademark of Microsoft used to identify the system.
+Fonts: Inter, Noto Sans and JetBrains Mono under the SIL Open Font License, DejaVu under the
+Bitstream Vera license; their texts are in [`licenses/`](licenses).
