@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y grub-common imagemagick fonts-noto-core fonts-dejavu-core fonts-jetbrains-mono
+      - run: pip install Pillow==12.1.1
+      - run: make test
+      - run: make bin deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moderne-boot
+          path: |
+            dist/moderne-boot
+            dist/*.deb
