@@ -111,7 +111,16 @@ make bin                          # dist/moderne-boot
 sudo dist/moderne-boot install
 ```
 
-Reboot to see it. Options are given as `KEY=value` after `install`:
+To see what would change first, without touching anything (no root needed):
+
+```bash
+moderne-boot install --dry-run STYLE=light
+```
+
+It lists the files created, modified or disabled, shows the diff of `/etc/default/grub` and the
+boot menu as it will look.
+
+After installing, reboot to see it. Options are given as `KEY=value` after `install`:
 
 ```bash
 sudo moderne-boot install ACCENT=bleu TIMEOUT=10

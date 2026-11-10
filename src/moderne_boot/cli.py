@@ -10,6 +10,7 @@ USAGE = """moderne-boot [command]
   (no command)            settings menu in the terminal
   gui                     settings window
   install [KEY=value...]  apply the theme (as root)
+  install --dry-run [...] show what install would change, without changing anything
   uninstall               restore the original boot menu (as root)
   test [--screenshot F]   open the real menu in a virtual machine
   entries                 list the boot menu entries
@@ -51,8 +52,12 @@ def main(argv=None):
 
 def run(command, args):
     if command == "install":
-        from .installer import Installer
-        Installer(prefix(), parse_overrides(args)).install()
+        if "--dry-run" in args:
+            from .dryrun import run as dry_run
+            dry_run(prefix(), parse_overrides([a for a in args if a != "--dry-run"]))
+        else:
+            from .installer import Installer
+            Installer(prefix(), parse_overrides(args)).install()
     elif command == "sync":
         from .installer import Installer
         if args[:1] == ["--user"] and len(args) > 1:
