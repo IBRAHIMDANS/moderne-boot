@@ -54,5 +54,7 @@ def slice9(img, out_dir, prefix, lr, tb=None, bottom=None):
 
 DARK = {"desktop": "#06070e", "title": "#ffffff", "item": "#aaafc8", "selected": "#ffffff",
         "timeout": "#b4b8cc", "hints": "#9a9fb8", "shortcuts": "#7d82a0", "version": "#5c6080", "ring": "#ffffff"}
+CONTRAST = {"desktop": "#000000", "title": "#ffffff", "item": "#ffffff", "selected": "#000000",
+            "timeout": "#ffffff", "hints": "#ffffff", "shortcuts": "#ffd400", "version": "#ffffff", "ring": "#ffffff"}
 LIGHT = {"desktop": "#e8eaf4", "title": "#1d2033", "item": "#3d4257", "selected": "#ffffff",
          "timeout": "#4a4f66", "hints": "#5d627a", "shortcuts": "#7a7f98", "version": "#8a8fa8", "ring": "#1d2033"}

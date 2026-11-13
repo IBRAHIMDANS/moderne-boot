@@ -113,6 +113,16 @@ def paint_theme(d, s, img):
     d.pieslice((c - r, c - r, c + r, c + r), start=90, end=270, fill=WHITE)
 
 
+def paint_snapshot(d, s, img):
+    w, c, r = stroke(s), s / 2, s * 0.32
+    d.arc((c - r, c - r, c + r, c + r), start=200, end=520, fill=WHITE, width=w)
+    a = math.radians(200)
+    x, y = c + r * math.cos(a), c + r * math.sin(a)
+    h = s * 0.13
+    d.polygon([(x - h * 0.7, y - h * 0.6), (x + h * 0.8, y - h * 0.3), (x, y + h * 0.9)], fill=WHITE)
+    d.line([(c, c - s * 0.17), (c, c), (c + s * 0.13, c + s * 0.09)], fill=WHITE, width=w, joint="curve")
+
+
 ICONS = {
     "ubuntu": paint_ubuntu,
     "windows": paint_windows,
@@ -134,12 +144,14 @@ ICONS = {
     "reboot": paint_reboot,
     "shutdown": paint_power,
     "theme": paint_theme,
+    "snapshot": paint_snapshot,
 }
 ICON_ALIASES = {
     "mint": "linuxmint", "pop-os": "pop", "pop_os": "pop", "opensuse-leap": "opensuse",
     "opensuse-tumbleweed": "opensuse", "endeavouros": "arch", "windows10": "windows",
     "windows11": "windows", "uefi-firmware": "efi", "restart": "reboot", "halt": "shutdown",
     "poweroff": "shutdown",
+    "snapshots": "snapshot",
 }
 
 

@@ -36,6 +36,7 @@ full style-moderne-ring.png STYLE=moderne COUNTDOWN=ring
 full style-light.png STYLE=light
 full style-sidebar.png STYLE=sidebar
 full style-hud.png STYLE=hud
+full style-contrast.png STYLE=contrast
 for accent in violet bleu vert orange rose; do
   shot "moderne-$accent" STYLE=moderne ACCENT=$accent
   shot "moderne-ring-$accent" STYLE=moderne COUNTDOWN=ring ACCENT=$accent
@@ -44,3 +45,4 @@ for accent in violet bleu vert orange rose; do
   shot "sidebar-$accent" STYLE=sidebar ACCENT=$accent
 done
 shot hud STYLE=hud
+shot contrast STYLE=contrast

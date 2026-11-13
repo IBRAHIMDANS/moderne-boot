@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw
 
 from backgrounds import background, constellation_background, hud_background, light_background
-from common import ACCENTS, ASSETS, DARK, HUD_MONO, HUD_MONO_BOLD, LIGHT, SCALES, SS, rounded, slice9
+from common import ACCENTS, ASSETS, CONTRAST, DARK, HUD_MONO, HUD_MONO_BOLD, LIGHT, SCALES, SS, rounded, slice9
 from fonts import build_font
 from icons import DARK_INK, build_icons
 
@@ -202,6 +202,33 @@ def build_light(name, s):
     ring_center(72 * s, 30 * s, (40, 50, 90, 40), 2 * s).save(out / "ring_center.png")
     (out / "theme.txt.in").write_text(theme_template(s, LIGHT).replace("@COUNTDOWN@", countdown_bar(s, LIGHT)))
     (out / "theme-ring.txt.in").write_text(theme_template(s, LIGHT).replace("@COUNTDOWN@", countdown_ring(s, LIGHT)))
+
+
+YELLOW = (255, 212, 0)
+
+
+def contrast_template(s, countdown):
+    text = theme_template(s, CONTRAST).replace("@COUNTDOWN@", countdown)
+    text = text.replace(f'item_font = "Moderne Regular {22 * s}"', f'item_font = "Moderne Bold {22 * s}"')
+    text = text.replace(f'font = "Moderne Regular {16 * s}"', f'font = "Moderne Regular {20 * s}"')
+    return text.replace(f"item_height = {40 * s}", f"item_height = {44 * s}")
+
+
+def build_contrast(name, s):
+    out = ASSETS / "styles" / "contrast" / name
+    out.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (1920 * s, 1080 * s), (0, 0, 0)).save(out / "background.png", optimize=True)
+    slice9(rounded(64 * s, 64 * s, 20 * s, (0, 0, 0, 255), (255, 255, 255, 255), 2 * s), out, "menu", 22 * s)
+    slice9(rounded(32 * s, 32 * s, 8 * s, YELLOW + (255,)), out, "select", 8 * s)
+    slice9(rounded(8 * s, 28 * s, 2 * s, (255, 255, 255, 90), band=(12 * s, 4 * s)), out, "progress_bg", 3 * s, 12 * s)
+    slice9(rounded(6 * s, 4 * s, 2 * s, YELLOW + (255,)), out, "progress_fg", 2 * s, 1 * s)
+    slice9(rounded(4 * s, 8 * s, 2 * s, YELLOW + (255,)), out, "scroll_thumb", 1 * s, 3 * s)
+    dot(6 * s, YELLOW + (255,)).save(out / "ring_tick.png")
+    ring_center(72 * s, 30 * s, (255, 255, 255, 90), 2 * s).save(out / "ring_center.png")
+    build_icons(out / "icons", 32 * s)
+    build_icons(out / "icons-mono", 32 * s, brand=False)
+    (out / "theme.txt.in").write_text(contrast_template(s, countdown_bar(s, CONTRAST)))
+    (out / "theme-ring.txt.in").write_text(contrast_template(s, countdown_ring(s, CONTRAST)))
 
 
 def sidebar_template(s):
@@ -489,4 +516,5 @@ def build_grub():
         build_sidebar(name, s)
         build_light(name, s)
         build_hud(name, s)
+        build_contrast(name, s)
     build_dense_menu()

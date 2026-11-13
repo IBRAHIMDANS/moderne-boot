@@ -12,6 +12,7 @@ def build_plymouth():
     constellation_background(1920, 1080, 1).save(out / "background-sidebar.png", optimize=True)
     hud_background(1920, 1080, 1).save(out / "background-hud.png", optimize=True)
     light_background(1920, 1080, 1).save(out / "background-light.png", optimize=True)
+    rounded(1920, 1080, 0, (0, 0, 0, 255)).convert("RGB").save(out / "background-contrast.png", optimize=True)
     rounded(64, 4, 2, HUD_GREEN + (255,)).save(out / "fill-hud.png")
     rounded(16, 16, 8, WHITE).save(out / "bullet.png")
     rounded(64, 4, 2, (255, 255, 255, 40)).save(out / "track.png")
