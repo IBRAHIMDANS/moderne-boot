@@ -135,6 +135,14 @@
   "0o600",
   "(48, 48):0bdf8f3beff576779e22cb7966183d276af756ae5b0c2a3b577f966e56f8b7d1"
  ],
+ "boot/grub/themes/Moderne/hud/icons/snapshot.png": [
+  "0o600",
+  "(48, 48):2ac4cd34284f0b48faa5e42d0c1f12e745cd0383d3d3e8b4eb6adf1a57c02ecc"
+ ],
+ "boot/grub/themes/Moderne/hud/icons/snapshots.png": [
+  "0o600",
+  "(48, 48):2ac4cd34284f0b48faa5e42d0c1f12e745cd0383d3d3e8b4eb6adf1a57c02ecc"
+ ],
  "boot/grub/themes/Moderne/hud/icons/theme.png": [
   "0o600",
   "(48, 48):14b208c289f1550f362ff9cab1f2f2648f7775370c9538ec052079f460804491"
@@ -549,7 +557,7 @@
  ],
  "etc/moderne-boot.conf": [
   "0o600",
-  "204d0e4c0b557e2443c76e00f20b6c171cd3a24a1edb59203e107ed9fa2c097f"
+  "13fad39061aca15988761c5327563f85ae90014dc51945627bba0fff70a5f5a4"
  ],
  "etc/moderne-boot.disabled": [
   "0o600",

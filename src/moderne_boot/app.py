@@ -17,6 +17,10 @@ Terminal=false
 Categories=Settings;System;
 """
 LEGACY_LINKS = ("moderne-boot-gui", "moderne-boot-test")
+APT_HOOK = "etc/apt/apt.conf.d/99moderne-boot"
+PACMAN_HOOK = "etc/pacman.d/hooks/moderne-boot.hook"
+BASH_COMPLETION = "usr/local/share/bash-completion/completions/moderne-boot"
+ZSH_COMPLETION = "usr/local/share/zsh/site-functions/_moderne-boot"
 
 
 def root(prefix):
@@ -56,10 +60,16 @@ def install(prefix=""):
     applications = root(prefix) / "usr/local/share/applications"
     applications.mkdir(parents=True, exist_ok=True)
     (applications / "moderne-boot.desktop").write_text(DESKTOP)
+    from .completion import BASH, ZSH
+    for name, text in ((BASH_COMPLETION, BASH), (ZSH_COMPLETION, ZSH)):
+        path = root(prefix) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
 
 
 def uninstall(prefix=""):
     remove(root(prefix) / "usr/local/share/applications/moderne-boot.desktop")
+    remove(root(prefix) / BASH_COMPLETION, root(prefix) / ZSH_COMPLETION)
     remove_legacy(prefix)
     if not packaged():
         remove(root(prefix) / "usr/local/bin/moderne-boot")
@@ -79,7 +89,8 @@ def disable_sync(layout):
 
 
 def setup_sync(settings, layout, install_app):
-    if settings["BACKGROUND"] != "desktop":
+    from .config import dynamic_background
+    if not dynamic_background(settings["BACKGROUND"]):
         remove(layout.signature)
         disable_sync(layout)
         return
@@ -90,7 +101,7 @@ def setup_sync(settings, layout, install_app):
         return
     exe = "/usr/bin/moderne-boot" if packaged() else "/usr/local/bin/moderne-boot"
     layout.sync_unit.write_text(f"""[Unit]
-Description=Moderne Boot: follow the desktop wallpaper in the boot menu
+Description=Moderne Boot: follow the desktop wallpaper or rotate the boot menu background
 After=local-fs.target
 
 [Service]
@@ -106,3 +117,30 @@ WantedBy=multi-user.target
     if not layout.prefix:
         systemctl("daemon-reload")
         systemctl("enable", "--now", "moderne-boot-sync.service")
+
+
+def install_hooks(prefix, install_app):
+    if not (install_app or packaged()):
+        return
+    exe = "/usr/bin/moderne-boot" if packaged() else "/usr/local/bin/moderne-boot"
+    apt = root(prefix) / APT_HOOK
+    if apt.parent.is_dir():
+        apt.write_text(f'DPkg::Post-Invoke {{ "if [ -x {exe} ]; then {exe} repair --quiet || true; fi"; }};\n')
+    pacman = root(prefix) / PACMAN_HOOK
+    if (root(prefix) / "etc/pacman.d").is_dir():
+        pacman.parent.mkdir(parents=True, exist_ok=True)
+        pacman.write_text(f"""[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Keeping the Moderne boot menu after a GRUB update...
+When = PostTransaction
+Exec = {exe} repair --quiet
+""")
+
+
+def remove_hooks(prefix=""):
+    remove(root(prefix) / APT_HOOK, root(prefix) / PACMAN_HOOK)

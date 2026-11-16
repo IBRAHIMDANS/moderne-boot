@@ -8,6 +8,28 @@ function retitle(line, pattern, title,   q) {
   q = substr(line, RSTART, 1)
   return substr(line, 1, RSTART - 1) q title q substr(line, RSTART + RLENGTH)
 }
+function title_of(line,   q, rest, e) {
+  if (!match(line, /[\047"]/)) return ""
+  q = substr(line, RSTART, 1); rest = substr(line, RSTART + 1); e = index(rest, q)
+  return e ? substr(rest, 1, e - 1) : ""
+}
+function set_title(line, title,   start, q, rest, e) {
+  if (!match(line, /[\047"]/)) return line
+  start = RSTART; q = substr(line, start, 1); rest = substr(line, start + 1); e = index(rest, q)
+  if (!e) return line
+  return substr(line, 1, start) title substr(rest, e)
+}
+function add_class(line, class,   start, q, rest, e) {
+  if (!match(line, /[\047"]/)) return line
+  start = RSTART; q = substr(line, start, 1); rest = substr(line, start + 1); e = index(rest, q)
+  if (!e) return line
+  return substr(line, 1, start + e) " --class " class substr(rest, e + 1)
+}
+function table(spec, map,   n, i, k, pairs) {
+  n = split(spec, pairs, ";")
+  for (i = 1; i <= n; i++) { k = index(pairs[i], "="); if (k > 1) map[substr(pairs[i], 1, k - 1)] = substr(pairs[i], k + 1) }
+}
+BEGIN { table(names, rename); table(icons, icon) }
 skip { depth += braces($0); if (depth <= 0) skip = 0; next }
 /^[[:space:]]*submenu[[:space:]]/ && hideadv && /(Advanced options for|Options avancées pour) / {
   depth = braces($0); skip = depth > 0; next
@@ -25,6 +47,13 @@ skip { depth += braces($0); if (depth <= 0) skip = 0; next }
     else $0 = retitle($0, "[\047\"](Memory test|Test de mémoire) \\(memtest86\\+[^\047\"]*\\)[\047\"]", mem)
     $0 = retitle($0, "[\047\"](UEFI Firmware Settings|Paramètres du micrologiciel UEFI)[\047\"]", uefi)
   }
+  t = title_of($0)
+  if (t ~ /[Ss]napshots?$/ && /^[[:space:]]*submenu[[:space:]]/) {
+    if (short) { $0 = set_title($0, snap); t = snap }
+    if ($0 !~ /--class snapshot/) $0 = add_class($0, "snapshot")
+  }
+  if (t in rename) { $0 = set_title($0, rename[t]); t = rename[t] }
+  if (t in icon) $0 = add_class($0, icon[t])
   if (unres && $0 !~ /--unrestricted/) sub(/\{[[:space:]]*$/, "--unrestricted {")
 }
 { print }'''
@@ -36,6 +65,23 @@ def hidden(settings, word):
     return word in settings["HIDE_ENTRIES"].replace(",", " ").split()
 
 
+def clean(spec):
+    return re.sub(r"[\\'\"]", "", spec)
+
+
+def parse_table(spec):
+    table = {}
+    for pair in spec.split(";"):
+        key, sep, value = pair.partition("=")
+        if sep and key:
+            table[key] = value
+    return table
+
+
+def dump_table(table):
+    return ";".join(f"{key}={value}" for key, value in table.items())
+
+
 def filter_args(settings, words, unrestricted_only=False):
     short = settings["SHORT_NAMES"]
     hideadv = "1" if hidden(settings, "advanced") else "0"
@@ -44,7 +90,8 @@ def filter_args(settings, words, unrestricted_only=False):
     if unrestricted_only:
         short = hideadv = hidemem = "0"
     values = {"short": short, "hideadv": hideadv, "hidemem": hidemem, "unres": unres, "adv": words["adv"],
-              "rec": words["rec"], "mem": words["mem"], "ser": words["ser"], "uefi": words["uefi"]}
+              "rec": words["rec"], "mem": words["mem"], "ser": words["ser"], "uefi": words["uefi"],
+              "snap": words["snap"], "names": clean(settings["ENTRY_NAMES"]), "icons": clean(settings["ENTRY_ICONS"])}
     args = []
     for key, value in values.items():
         args += ["-v", f"{key}={value}"]

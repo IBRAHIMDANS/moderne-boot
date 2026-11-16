@@ -4,8 +4,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import app, config, desktop, entries, images, plymouth
-from .grub import Grub, comment_option, set_option
+from . import app, config, desktop, entries, images, plymouth, state
+from .grub import EXTERNAL_MARK, Grub, comment_option, set_option
 from .i18n import texts
 from .resources import data_dir
 from .system import Error, Layout, output, remove, rmdir, target_user, warn, which
@@ -64,14 +64,14 @@ class Installer:
     def say(self, message=""):
         print(message)
 
-    def resolve(self):
+    def resolve(self, sync=False):
         s = self.settings
         theme = Theme()
         self.resolution = desktop.resolution()
         if s["SCALE"] == "auto":
             width = self.resolution.partition("x")[0]
             s["SCALE"] = "2" if width.isdigit() and int(width) >= 3000 else "1"
-        errors = config.validate(s, self.data)
+        errors = config.validate(s, self.data, self.prefix)
         password_hash = os.environ.get("EDIT_PASSWORD_HASH", "")
         if password_hash and not HASH_PATTERN.fullmatch(password_hash):
             errors.append("EDIT_PASSWORD_HASH must come from grub-mkpasswd-pbkdf2")
@@ -83,6 +83,10 @@ class Installer:
             if not theme.background_file:
                 warn("desktop wallpaper not found: style background kept")
             theme.blur = True
+        elif s["BACKGROUND"] and Path(s["BACKGROUND"]).is_dir():
+            theme.background_file, theme.blur = state.rotate(self.prefix, s["BACKGROUND"], sync), False
+            if not theme.background_file:
+                warn(f"no image in {s['BACKGROUND']}: style background kept")
         else:
             theme.background_file, theme.blur = s["BACKGROUND"], False
         accent = s["ACCENT"]
@@ -110,6 +114,18 @@ class Installer:
         theme.version_label = version_label(s, self.layout)
         theme.password_hash = password_hash
         return theme
+
+    def check_default(self):
+        wanted = self.settings["DEFAULT_ENTRY"]
+        if not wanted:
+            return
+        try:
+            found = list_entries(self.prefix)
+        except Error:
+            return
+        if found and wanted not in found:
+            warn(f"DEFAULT_ENTRY '{wanted}' is not in the menu yet: GRUB will start the first entry instead. "
+                 "See 'moderne-boot entries'.")
 
     def signature(self, theme):
         if not theme.background_file:
@@ -196,10 +212,10 @@ class Installer:
             raise Error("run as root: sudo moderne-boot install")
         if not layout.cfg.is_file():
             raise Error(f"{layout.cfg} not found (is GRUB installed?)")
-        theme = self.resolve()
+        theme = self.resolve(sync)
         no_update = env_flag("NO_UPDATE") == "1"
         if sync:
-            if s["BACKGROUND"] != "desktop" or not theme.background_file:
+            if not config.dynamic_background(s["BACKGROUND"]) or not theme.background_file:
                 return
             current = layout.signature.read_text().strip() if layout.signature.is_file() else ""
             if self.signature(theme) == current:
@@ -229,11 +245,17 @@ class Installer:
             remove(layout.signature)
         if sync:
             return
+        conf = config.conf_path(self.prefix)
+        old = conf.read_text() if conf.is_file() else ""
+        if old != config.dump(self.saved):
+            state.record(self.prefix, old)
         config.save(self.saved, self.prefix)
         install_app = env_flag("INSTALL_APP", "1") == "1"
         if install_app:
             app.install(self.prefix)
         app.setup_sync(self.settings, layout, install_app)
+        app.install_hooks(self.prefix, install_app)
+        self.check_default()
         self.say()
         self.say(f"Theme installed: {layout.theme_dir} (style {s['STYLE']}, font {s['FONT']}, scale {s['SCALE']}x, "
                  f"accent {theme.accent}, gfxmode {s['GFXMODE']})")
@@ -273,7 +295,9 @@ def uninstall(prefix=""):
     app.disable_sync(layout)
     if layout.theme_dir.is_dir():
         for folder in sorted(layout.theme_dir.iterdir()):
-            if folder.is_dir() and folder.name != "icons":
+            if (folder / EXTERNAL_MARK).is_file():
+                shutil.rmtree(folder)
+            elif folder.is_dir() and folder.name != "icons":
                 remove_theme_files(folder)
     remove_theme_files(layout.theme_dir)
     rmdir(layout.theme_dir.parent)
@@ -284,6 +308,9 @@ def uninstall(prefix=""):
         plymouth.uninstall(layout, update=not no_update)
         remove_theme_files(layout.plymouth)
     remove(config.conf_path(prefix))
+    if state.state_dir(prefix).is_dir():
+        shutil.rmtree(state.state_dir(prefix))
+    app.remove_hooks(prefix)
     app.uninstall(prefix)
     if not no_update:
         subprocess.run([layout.tool("mkconfig"), "-o", str(layout.grub_dir / "grub.cfg")], check=True)

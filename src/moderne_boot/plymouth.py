@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -5,6 +6,18 @@ from pathlib import Path
 from .desktop import os_name
 from .images import recolor
 from .system import remove, warn, which
+
+
+def splash_background(style, layout, source):
+    builtin = source / f"background-{style}.png"
+    if builtin.is_file():
+        return builtin
+    theme = layout.theme_dir / style / "theme.txt"
+    if theme.is_file():
+        match = re.search(r'^\s*desktop-image\s*:\s*"([^"]+\.png)"', theme.read_text(errors="replace"), re.M | re.I)
+        if match and (theme.parent / match.group(1)).is_file():
+            return theme.parent / match.group(1)
+    return source / "background-moderne.png"
 
 
 def install(settings, layout, data, theme, activate=True):
@@ -28,7 +41,7 @@ def install(settings, layout, data, theme, activate=True):
     if layout.custom_background.is_file():
         shutil.copy(layout.custom_background, target / "background.png")
     else:
-        shutil.copy(source / f"background-{settings['STYLE']}.png", target / "background.png")
+        shutil.copy(splash_background(settings["STYLE"], layout, source), target / "background.png")
     script = (source / "moderne.script.in").read_text()
     script = script.replace("@OS_NAME@", os_name(layout.prefix)).replace("@ACCENT@", fill)
     (target / "moderne.script").write_text(script)
