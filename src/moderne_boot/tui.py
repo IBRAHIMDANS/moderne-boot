@@ -4,13 +4,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import config
+from . import config, entries, preset, state
+from .catalog import translate
 from .installer import list_entries
 from .reboot import reboot_to
 from .resources import data_dir
 from .system import Error, as_root, password_hash, self_command, which
 
-FR = os.environ.get("LANG", "en").startswith("fr")
+LANG = (os.environ.get("LANGUAGE", "").split(":")[0] or os.environ.get("LANG", "") or "en")[:2]
 ACCENT_CHOICES = ["auto", "wallpaper", *config.ACCENTS, "custom"]
 TOGGLE_LABELS = {
     "STYLE_MENU": ("Choix du thème depuis le menu GRUB", "Switch theme from the GRUB menu"),
@@ -32,7 +33,7 @@ HIDDEN_LABELS = {
 
 
 def t(fr, en):
-    return fr if FR else en
+    return translate(LANG, fr, en)
 
 
 class Dialog:
@@ -59,7 +60,8 @@ class Dialog:
 
     def menu(self, title, prompt, items, height=14, width=70, extra=()):
         flat = [part for item in items for part in item]
-        return self.run(*extra, "--title", title, "--menu", prompt, str(height), str(width), str(len(items)), *flat)
+        rows = min(len(items), height - 8)
+        return self.run(*extra, "--title", title, "--menu", prompt, str(height), str(width), str(rows), *flat)
 
     def radio(self, title, prompt, items, current, height=16, width=60, rows=8):
         flat = []
@@ -136,6 +138,7 @@ class Manager:
             ("style", t("Fond du style", "Style background")),
             ("desktop", t("Fond d'écran du bureau (flouté)", "Desktop wallpaper (blurred)")),
             ("file", t("Image au choix…", "Choose an image…")),
+            ("folder", t("Dossier d'images (une nouvelle à chaque démarrage)", "Image folder (a new one at each boot)")),
         ])
         if choice == "style":
             self.conf["BACKGROUND"] = ""
@@ -143,6 +146,8 @@ class Manager:
             self.conf["BACKGROUND"] = "desktop"
         elif choice == "file":
             self.ask(t("Fond", "Background"), "BACKGROUND", t("Chemin d'une image PNG/JPG", "Path to a PNG/JPG image"))
+        elif choice == "folder":
+            self.ask(t("Fond", "Background"), "BACKGROUND", t("Chemin d'un dossier d'images", "Path to a folder of images"))
 
     def pick_entry(self, title, current=""):
         try:
@@ -200,6 +205,69 @@ class Manager:
             self.ui.message(f"grub-mkpasswd-pbkdf2 {t('a échoué', 'failed')}", width=50)
             return
         self.password_hash, self.conf["EDIT_PASSWORD"] = hashed, "1"
+
+    def rename_entry(self):
+        title = t("Renommer une entrée", "Rename an entry")
+        picked = self.pick_entry(title)
+        if not picked or ">" in picked:
+            return
+        names = entries.parse_table(self.conf["ENTRY_NAMES"])
+        original = next((old for old, new in names.items() if new == picked), picked)
+        value = self.ui.text(title, t("Nouveau nom (vide = nom d'origine)", "New name (empty = original name)"),
+                             names.get(original, ""))
+        if value is None:
+            return
+        names.pop(original, None)
+        if value.strip():
+            names[original] = value.strip()
+        self.conf["ENTRY_NAMES"] = entries.dump_table(names)
+        icon = self.ui.text(title, t("Icône (ex. arch, debian, windows ; vide = automatique)",
+                                     "Icon (e.g. arch, debian, windows; empty = automatic)"),
+                            entries.parse_table(self.conf["ENTRY_ICONS"]).get(value.strip() or original, ""))
+        if icon is not None:
+            icons = entries.parse_table(self.conf["ENTRY_ICONS"])
+            icons.pop(picked, None)
+            if icon.strip():
+                icons[value.strip() or original] = icon.strip()
+            self.conf["ENTRY_ICONS"] = entries.dump_table(icons)
+
+    def show(self, command, title):
+        result = subprocess.run([*self_command(), *command], capture_output=True, text=True)
+        self.ui.run("--title", title, "--scrolltext", "--msgbox", (result.stdout + result.stderr).strip() or "-", "24", "90")
+
+    def history(self):
+        found = state.history(os.environ.get("PREFIX", ""))
+        if not found:
+            self.ui.message(t("Pas encore d'historique : il se remplit à chaque changement de réglages.",
+                              "No history yet: it fills up each time the settings change."), width=70)
+            return
+        items = [(str(n), "  ".join(state.describe(path))) for n, path in enumerate(found, 1)]
+        choice = self.ui.menu(t("Revenir à des réglages précédents", "Go back to previous settings"), "", items,
+                              height=20, width=90)
+        if choice and self.ui.confirm(t("Appliquer ces réglages maintenant ?", "Apply these settings now?")):
+            clear()
+            as_root([*self_command(), "rollback", choice])
+            pause(t("Entrée pour revenir…", "Press Enter to go back…"))
+            self.conf = config.load(os.environ.get("PREFIX", ""), environ={})
+
+    def share(self):
+        choice = self.ui.menu(t("Partager", "Share"), "", [
+            ("export", t("Afficher le code de mes réglages", "Show the code of my settings")),
+            ("import", t("Utiliser un code reçu", "Use a code I received")),
+        ])
+        if choice == "export":
+            self.ui.message(preset.encode(self.conf), height=10, width=90)
+        elif choice == "import":
+            code = self.ui.text(t("Partager", "Share"), t("Code (mb1:…)", "Code (mb1:…)"), "")
+            if code:
+                try:
+                    values = preset.decode(code)
+                except Error as error:
+                    self.ui.message(str(error))
+                    return
+                self.conf.update(values)
+                self.ui.message(t("Réglages chargés. Choisissez « Appliquer » pour les installer.",
+                                  'Settings loaded. Choose "Apply" to install them.'), height=9, width=70)
 
     def env(self):
         pairs = [f"{key}={value}" for key, value in self.conf.items()]
@@ -294,6 +362,7 @@ class Manager:
             ("default", t("Système par défaut", "Default system"), c["DEFAULT_ENTRY"] or "auto"),
             ("hide", t("Entrées masquées", "Hidden entries"), c["HIDE_ENTRIES"] or t("aucune", "none")),
             ("password", t("Mot de passe d'édition", "Edit password"), yes_no),
+            ("rename", t("Entrées renommées", "Renamed entries"), c["ENTRY_NAMES"] or t("aucune", "none")),
         ]
         items = [(key, f"{label:<24}{value}") for key, label, value in rows]
         return items + [
@@ -303,13 +372,16 @@ class Manager:
             ("export", t("Exporter les réglages", "Export settings")),
             ("import", t("Importer des réglages", "Import settings")),
             ("apply", t("▶ Appliquer", "▶ Apply")),
+            ("share", t("Partager les réglages (code)", "Share settings (code)")),
+            ("history", t("Historique / revenir en arrière", "History / go back")),
+            ("doctor", t("Diagnostic", "Diagnostics")),
             ("reboot", t("Redémarrer sur…", "Reboot into…")),
             ("uninstall", t("Désinstaller", "Uninstall")),
         ]
 
     def loop(self):
         actions = {
-            "style": lambda: self.pick(t("Style", "Style"), "STYLE", config.STYLES),
+            "style": lambda: self.pick(t("Style", "Style"), "STYLE", config.all_styles(os.environ.get("PREFIX", ""))),
             "accent": self.pick_accent,
             "font": lambda: self.pick(t("Police", "Font"), "FONT", config.FONTS),
             "countdown": lambda: self.pick(t("Compte à rebours", "Countdown"), "COUNTDOWN", ["bar", "ring"]),
@@ -325,6 +397,10 @@ class Manager:
             "default": self.pick_default,
             "hide": self.pick_hidden,
             "password": self.set_password,
+            "rename": self.rename_entry,
+            "share": self.share,
+            "history": self.history,
+            "doctor": lambda: self.show(["doctor"], t("Diagnostic", "Diagnostics")),
             "reboot": self.reboot,
             "options": self.toggles,
             "preview": self.preview,

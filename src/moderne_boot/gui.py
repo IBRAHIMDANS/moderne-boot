@@ -11,37 +11,43 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from . import config, desktop
+from . import config, desktop, preset, state
+from .catalog import translate
 from .installer import list_entries as read_entries
 from .reboot import tool as reboot_tool
 from .resources import data_dir
 from .system import Error, password_hash, self_command
 
 CONF_FILE = Path(os.environ.get("PREFIX", "") + "/etc/moderne-boot.conf")
-FR = (locale.getlocale()[0] or os.environ.get("LANG", "")).startswith("fr")
+LANG = (locale.getlocale()[0] or os.environ.get("LANG", "") or "en")[:2]
+
+
+def t(fr, en):
+    return translate(LANG, fr, en)
 
 DEFAULTS = config.DEFAULTS
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "moderne-boot"
 PRESETS = {"violet": (124, 92, 255), "bleu": (47, 128, 237), "vert": (39, 174, 96),
            "orange": (242, 128, 32), "rose": (232, 67, 147)}
 CHOICES = {
-    "STYLE": [("moderne", "Moderne"), ("light", "Moderne clair" if FR else "Moderne light"),
-              ("sidebar", "Sidebar"), ("hud", "HUD")],
-    "ICONS": [("color", "Logos en couleur" if FR else "Colored logos"), ("mono", "Monochromes" if FR else "Monochrome")],
-    "PANEL": [("left", "À gauche" if FR else "Left"), ("center", "Au centre" if FR else "Center"),
-              ("right", "À droite" if FR else "Right")],
-    "ACCENT": [("auto", "Selon la distribution" if FR else "From the distribution"),
-               ("wallpaper", "Tirée du fond" if FR else "From the background"),
-               ("violet", "Violet"), ("bleu", "Bleu" if FR else "Blue"), ("vert", "Vert" if FR else "Green"),
-               ("orange", "Orange"), ("rose", "Rose" if FR else "Pink"),
-               ("custom", "Personnalisée…" if FR else "Custom…")],
+    "STYLE": [("moderne", "Moderne"), ("light", t("Moderne clair", "Moderne light")),
+              ("sidebar", "Sidebar"), ("hud", "HUD"), ("contrast", t("Contraste élevé", "High contrast"))]
+             + [(name, name.replace("-", " ").title()) for name in config.external_styles()],
+    "ICONS": [("color", t("Logos en couleur", "Colored logos")), ("mono", t("Monochromes", "Monochrome"))],
+    "PANEL": [("left", t("À gauche", "Left")), ("center", t("Au centre", "Center")),
+              ("right", t("À droite", "Right"))],
+    "ACCENT": [("auto", t("Selon la distribution", "From the distribution")),
+               ("wallpaper", t("Tirée du fond", "From the background")),
+               ("violet", "Violet"), ("bleu", t("Bleu", "Blue")), ("vert", t("Vert", "Green")),
+               ("orange", "Orange"), ("rose", t("Rose", "Pink")),
+               ("custom", t("Personnalisée…", "Custom…"))],
     "FONT": [("inter", "Inter"), ("noto", "Noto Sans"), ("dejavu", "DejaVu Sans")],
-    "COUNTDOWN": [("bar", "Barre" if FR else "Bar"), ("ring", "Anneau" if FR else "Ring")],
-    "THEME_LANG": [("auto", "Automatique" if FR else "Automatic"), ("fr", "Français"), ("en", "English"),
+    "COUNTDOWN": [("bar", t("Barre", "Bar")), ("ring", t("Anneau", "Ring"))],
+    "THEME_LANG": [("auto", t("Automatique", "Automatic")), ("fr", "Français"), ("en", "English"),
                    ("es", "Español"), ("de", "Deutsch"), ("it", "Italiano"), ("pt", "Português")],
-    "BACKGROUND": [("", "Fond du style" if FR else "Style background"),
-                   ("desktop", "Fond d'écran du bureau" if FR else "Desktop wallpaper"),
-                   ("file", "Image au choix…" if FR else "Choose an image…")],
+    "BACKGROUND": [("", t("Fond du style", "Style background")),
+                   ("desktop", t("Fond d'écran du bureau", "Desktop wallpaper")),
+                   ("file", t("Image au choix…", "Choose an image…"))],
 }
 TOGGLES = [
     ("STYLE_MENU", "Choix du thème depuis le menu GRUB", "Switch theme from the GRUB menu"),
@@ -60,10 +66,6 @@ TOGGLES = [
 HIDDEN = [("memtest", "Masquer le test mémoire", "Hide the memory test"),
           ("advanced", "Masquer les options avancées", "Hide advanced options"),
           ("firmware", "Masquer les paramètres UEFI", "Hide UEFI settings")]
-
-
-def t(fr, en):
-    return fr if FR else en
 
 
 def list_entries():
@@ -98,8 +100,10 @@ def preview_path(conf):
         accent = nearest_preset(accent)
     elif accent not in PRESETS:
         accent = distro_accent()
-    if conf["STYLE"] == "hud":
-        name = "hud"
+    if conf["STYLE"] in ("hud", "contrast"):
+        name = conf["STYLE"]
+    elif conf["STYLE"] not in config.STYLES:
+        return config.themes_dir() / conf["STYLE"] / "preview.png"
     elif conf["STYLE"] in ("moderne", "light") and conf["COUNTDOWN"] == "ring":
         name = f"{conf['STYLE']}-ring-{accent}"
     else:
@@ -160,10 +164,15 @@ class Window(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append(t("Exporter les réglages…", "Export settings…"), "win.export")
         menu.append(t("Importer des réglages…", "Import settings…"), "win.import")
+        menu.append(t("Partager mes réglages (code)", "Share my settings (code)"), "win.share")
+        menu.append(t("Utiliser un code…", "Use a code…"), "win.code")
+        menu.append(t("Historique…", "History…"), "win.history")
+        menu.append(t("Diagnostic", "Diagnostics"), "win.doctor")
         menu.append(t("Redémarrer sur…", "Reboot into…"), "win.reboot")
         menu.append(t("Désinstaller le thème…", "Uninstall the theme…"), "win.uninstall")
         for name, handler in (("export", self.on_export), ("import", self.on_import), ("reboot", self.on_reboot),
-                              ("uninstall", self.on_uninstall)):
+                              ("uninstall", self.on_uninstall), ("share", self.on_share), ("code", self.on_use_code),
+                              ("history", self.on_history), ("doctor", self.on_doctor)):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", handler)
             self.add_action(action)
@@ -224,11 +233,14 @@ class Window(Adw.ApplicationWindow):
         background = self.conf["BACKGROUND"]
         menu.add(self.combo("BACKGROUND", t("Fond", "Background"),
                             background if background in ("", "desktop") else "file", self.on_background_mode))
-        self.rows["file"] = Adw.ActionRow(title=t("Image", "Image"),
+        self.rows["file"] = Adw.ActionRow(title=t("Image ou dossier (une image par démarrage)", "Image or folder (one image per boot)"),
                                           subtitle=background if background not in ("", "desktop") else "")
         choose = Gtk.Button(icon_name="document-open-symbolic", valign=Gtk.Align.CENTER)
         choose.connect("clicked", self.on_choose_background)
         self.rows["file"].add_suffix(choose)
+        folder = Gtk.Button(icon_name="folder-open-symbolic", valign=Gtk.Align.CENTER)
+        folder.connect("clicked", self.on_choose_folder)
+        self.rows["file"].add_suffix(folder)
         menu.add(self.rows["file"])
         page.add(menu)
 
@@ -378,6 +390,72 @@ class Window(Adw.ApplicationWindow):
             self.rows["file"].set_subtitle(path)
             self.refresh()
         dialog.open(self, None, done)
+
+    def on_choose_folder(self, _):
+        dialog = Gtk.FileDialog(title=t("Choisir un dossier d'images", "Choose a folder of images"))
+
+        def done(d, result):
+            try:
+                path = d.select_folder_finish(result).get_path()
+            except GLib.Error:
+                return
+            self.conf["BACKGROUND"] = path
+            self.rows["file"].set_subtitle(path)
+            self.refresh()
+        dialog.select_folder(self, None, done)
+
+    def on_share(self, *_):
+        code = preset.encode(self.conf)
+        self.get_clipboard().set(code)
+        self.toasts.add_toast(Adw.Toast(title=t("Code copié : envoyez-le pour partager vos réglages",
+                                                "Code copied: send it to share your settings"), timeout=5))
+
+    def on_use_code(self, *_):
+        dialog = Adw.AlertDialog(heading=t("Utiliser un code", "Use a code"),
+                                 body=t("Collez un code mb1:… reçu de quelqu'un.", "Paste an mb1:… code you received."))
+        entry = Gtk.Entry(placeholder_text="mb1:…")
+        dialog.set_extra_child(entry)
+        dialog.add_response("cancel", t("Annuler", "Cancel"))
+        dialog.add_response("load", t("Charger", "Load"))
+        dialog.set_response_appearance("load", Adw.ResponseAppearance.SUGGESTED)
+
+        def chosen(d, result):
+            if d.choose_finish(result) != "load":
+                return
+            try:
+                self.conf.update(preset.decode(entry.get_text()))
+            except Error as error:
+                self.toasts.add_toast(Adw.Toast(title=str(error)))
+                return
+            self.rebuild()
+            self.toasts.add_toast(Adw.Toast(title=t("Réglages chargés : « Appliquer » pour les installer",
+                                                    "Settings loaded: « Apply » to install them")))
+        dialog.choose(self, None, chosen)
+
+    def on_history(self, *_):
+        found = state.history(os.environ.get("PREFIX", ""))
+        if not found:
+            self.toasts.add_toast(Adw.Toast(title=t("Pas encore d'historique", "No history yet")))
+            return
+        dialog = Adw.AlertDialog(heading=t("Revenir en arrière", "Go back"),
+                                 body=t("Réappliquer des réglages précédents.", "Apply previous settings again."))
+        drop = Gtk.DropDown(model=Gtk.StringList.new(["  ".join(state.describe(path)) for path in found]))
+        dialog.set_extra_child(drop)
+        dialog.add_response("cancel", t("Annuler", "Cancel"))
+        dialog.add_response("apply", t("Appliquer", "Apply"))
+        dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
+
+        def chosen(d, result):
+            if d.choose_finish(result) != "apply":
+                return
+            number = str(drop.get_selected() + 1)
+            self.run(["pkexec", *self_command(), "rollback", number], t("Réglages précédents appliqués.", "Previous settings applied."),
+                     t("Le retour en arrière a échoué", "Going back failed"), self.apply_button)
+        dialog.choose(self, None, chosen)
+
+    def on_doctor(self, *_):
+        result = subprocess.run([*self_command(), "doctor"], capture_output=True, text=True)
+        self.show_log(t("Diagnostic", "Diagnostics"), result.stdout + result.stderr)
 
     def settings_env(self):
         env = [f"{key}={value}" for key, value in self.conf.items()]
