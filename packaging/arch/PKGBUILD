@@ -1,0 +1,29 @@
+pkgname=moderne-boot
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Modern boot theme for GRUB, Plymouth and rEFInd, with a settings manager"
+arch=('any')
+url="https://github.com/IBRAHIMDANS/moderne-boot"
+license=('MIT')
+depends=('python' 'grub')
+optdepends=('python-gobject: settings window'
+            'gtk4: settings window'
+            'libadwaita: settings window'
+            'libnewt: terminal settings menu'
+            'os-prober: list other systems'
+            'imagemagick: custom colors and backgrounds'
+            'qemu-desktop: preview in a virtual machine'
+            'edk2-ovmf: preview in a virtual machine')
+source=("$url/releases/download/v$pkgver/moderne-boot"
+        "$url/releases/download/v$pkgver/moderne-boot-$pkgver.tar.gz")
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm755 moderne-boot "$pkgdir/usr/bin/moderne-boot"
+  cd "moderne-boot-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 packaging/moderne-boot.1 "$pkgdir/usr/share/man/man1/moderne-boot.1"
+  install -Dm644 packaging/moderne-boot.desktop "$pkgdir/usr/share/applications/moderne-boot.desktop"
+  "$pkgdir/usr/bin/moderne-boot" completion bash | install -Dm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/moderne-boot"
+  "$pkgdir/usr/bin/moderne-boot" completion zsh | install -Dm644 /dev/stdin "$pkgdir/usr/share/zsh/site-functions/_moderne-boot"
+}

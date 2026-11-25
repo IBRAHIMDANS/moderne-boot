@@ -14,16 +14,11 @@ install -m 755 "$BIN" "$ROOT/usr/bin/moderne-boot"
 install -m 644 "$SRC/LICENSE" "$ROOT/usr/share/doc/moderne-boot/copyright"
 install -m 644 "$SRC/README.md" "$ROOT/usr/share/doc/moderne-boot/"
 cp -r "$SRC/licenses" "$ROOT/usr/share/doc/moderne-boot/fonts"
-cat > "$ROOT/usr/share/applications/moderne-boot.desktop" <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Moderne Boot
-Comment=Configure the GRUB boot menu theme
-Exec=moderne-boot gui
-Icon=preferences-desktop-theme
-Terminal=false
-Categories=Settings;System;
-DESKTOP
+install -m 644 "$SRC/packaging/moderne-boot.desktop" "$ROOT/usr/share/applications/"
+mkdir -p "$ROOT/usr/share/man/man1" "$ROOT/usr/share/bash-completion/completions" "$ROOT/usr/share/zsh/vendor-completions"
+gzip -9n < "$SRC/packaging/moderne-boot.1" > "$ROOT/usr/share/man/man1/moderne-boot.1.gz"
+"$BIN" completion bash > "$ROOT/usr/share/bash-completion/completions/moderne-boot"
+"$BIN" completion zsh > "$ROOT/usr/share/zsh/vendor-completions/_moderne-boot"
 cat > "$ROOT/DEBIAN/control" <<CONTROL
 Package: moderne-boot
 Version: $VERSION
@@ -37,14 +32,15 @@ Suggests: qemu-system-x86, ovmf, xorriso, mtools, grub-efi-amd64-bin
 Section: admin
 Priority: optional
 Description: Modern boot theme for GRUB, Plymouth and rEFInd
- Four styles (moderne, light, sidebar, hud), accent colors, fonts, a theme switch in
+ Five styles (moderne, light, sidebar, hud, contrast) and imported themes, accent colors,
+ fonts, a theme switch in
  the GRUB menu and a settings manager (terminal and GTK). The package installs
  the tools only: run "moderne-boot" or open "Moderne Boot" to apply the theme.
 CONTROL
 cat > "$ROOT/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh
 set -e
-echo "moderne-boot installed: run 'moderne-boot' or open 'Moderne Boot' to apply the theme."
+echo "moderne-boot installed: preview with 'moderne-boot install --dry-run', then run 'moderne-boot' or open 'Moderne Boot'."
 POSTINST
 cat > "$ROOT/DEBIAN/prerm" <<'PRERM'
 #!/bin/sh

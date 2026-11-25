@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Moderne Boot
+Comment=Configure the GRUB boot menu theme
+Exec=moderne-boot gui
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;System;

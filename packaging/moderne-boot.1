@@ -1,0 +1,113 @@
+.TH MODERNE-BOOT 1 "December 2026" "moderne-boot 1.0.0" "User Commands"
+.SH NAME
+moderne-boot \- modern theme and settings manager for the GRUB boot menu
+.SH SYNOPSIS
+.B moderne-boot
+[\fIcommand\fR] [\fIoptions\fR]
+.SH DESCRIPTION
+.B moderne-boot
+installs a modern theme for GRUB, Plymouth and rEFInd, shortens the boot menu entries, hides the ones
+you never use and keeps everything working across GRUB updates. Without a command it opens a settings
+menu in the terminal.
+.SH COMMANDS
+.TP
+.B gui
+Open the settings window.
+.TP
+.BR install " [" \-\-dry\-run "] [" \fIKEY\fR=\fIvalue\fR ...]
+Apply the theme (as root). Settings given on the command line are saved in
+.IR /etc/moderne-boot.conf .
+With
+.B \-\-dry\-run
+nothing is changed: the files that would be created, modified or disabled are listed, with the diff of
+.I /etc/default/grub
+and the boot menu as it will look.
+.TP
+.BR uninstall " [" \-\-dry\-run ]
+Restore the original boot menu.
+.TP
+.B status
+Show what is installed and whether it is healthy.
+.TP
+.B doctor
+Check the computer for common boot menu problems.
+.TP
+.BR repair " [" \-\-quiet ]
+Apply the theme again if a GRUB update undid part of it. Run automatically after package updates.
+.TP
+.B history
+List the previous settings, newest first.
+.TP
+.BR rollback " [" \fIN\fR "] [" \-\-dry\-run ]
+Go back to the \fIN\fRth previous settings (default 1).
+.TP
+.BR "theme list" " | " "theme add" " \fIfolder|archive\fR [" \-\-name " \fIname\fR] | " "theme remove" " \fIname\fR"
+Import any GRUB theme as an extra style, available with
+.B STYLE=\fIname\fR
+and in the boot-time Theme menu.
+.TP
+.BR "preset export" " | " "preset import" " \fIcode\fR [" \-\-dry\-run ]
+Share settings as a short code starting with mb1: (paths, passwords and entry names are left out).
+.TP
+.BR test " [" \-\-screenshot " \fIfile\fR]"
+Open the real menu, with this computer's entries, in a virtual machine.
+.TP
+.B entries
+List the boot menu entries.
+.TP
+.B reboot \fIentry\fR
+Boot the first entry containing \fIentry\fR once, then the usual default.
+.TP
+.BR refind " [" \-\-uninstall "] [" \-\-accent " \fIname\fR] [" \-\-scale " \fIn\fR] [" \-\-timeout " \fIs\fR]"
+Install the rEFInd variant.
+.TP
+.B config
+Print the current settings.
+.TP
+.B completion bash|zsh
+Print a shell completion script.
+.SH SETTINGS
+.TP
+.B STYLE
+moderne, light, sidebar, hud, contrast, or an imported theme.
+.TP
+.B ACCENT
+auto, wallpaper, violet, bleu, vert, orange, rose or #rrggbb.
+.TP
+.B BACKGROUND
+Empty for the style background, desktop to follow the wallpaper, an image, or a folder of images
+(a different one at each boot).
+.TP
+.B ENTRY_NAMES
+Renamed entries, as \fIOld title\fR=\fINew title\fR separated by semicolons.
+.TP
+.B ENTRY_ICONS
+Icons per entry, as \fITitle\fR=\fIicon\fR separated by semicolons (arch, debian, fedora, windows...).
+.TP
+.B HIDE_ENTRIES
+Any of memtest, advanced, firmware.
+.PP
+See the README for the full list: FONT, COUNTDOWN, TIMEOUT, THEME_LANG, TITLE, PANEL, ICONS,
+DEFAULT_ENTRY, EDIT_PASSWORD, SHORT_NAMES, PLYMOUTH and more.
+.SH FILES
+.TP
+.I /etc/moderne-boot.conf
+Saved settings.
+.TP
+.I /etc/moderne-boot/themes/
+Imported themes.
+.TP
+.I /var/lib/moderne-boot/history/
+Previous settings, used by rollback.
+.TP
+.I /etc/grub.d/*.moderne
+Relays that run the original GRUB scripts with shorter or protected entries.
+.SH EXAMPLES
+.nf
+moderne-boot install \-\-dry\-run STYLE=light
+sudo moderne-boot install ACCENT=#3584e4 HIDE_ENTRIES=memtest
+sudo moderne-boot theme add ~/Downloads/some-grub-theme.tar.gz
+sudo moderne-boot reboot windows
+.fi
+.SH AUTHOR
+Ibrahima DANSOKO (@ibrahimdans).
