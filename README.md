@@ -12,6 +12,27 @@ whole boot sequence looks consistent.
 | --- | --- | --- |
 | ![](docs/screenshots/custom-background.png) | ![](docs/screenshots/plymouth.png) | ![](docs/screenshots/refind.png) |
 
+## What sets it apart
+
+Most GRUB themes are a folder of images and a `theme.txt` you copy by hand. moderne-boot manages the
+whole boot menu around the theme:
+
+- **Preview before touching anything**: `moderne-boot install --dry-run` shows every file it would
+  change, the diff of `/etc/default/grub` and the menu as it will look; `moderne-boot test` opens the
+  real menu in a virtual machine.
+- **Survives GRUB updates**: a package manager hook puts the theme, short names and hidden entries
+  back after each GRUB update (`apt` and `pacman`), and `moderne-boot doctor` explains what is wrong
+  when the menu does not show up.
+- **Any theme, with all the extras**: `moderne-boot theme add` imports any GRUB theme from a folder
+  or an archive; it gets the short names, hidden entries, password, Reboot / Shut down entries and the
+  boot-time theme switch like the built-in styles.
+- **Undo in one command**: every change of settings is kept, `moderne-boot rollback` goes back.
+- **Share a setup in one line**: `moderne-boot preset export` prints a short `mb1:` code that anyone
+  can apply with `moderne-boot preset import`.
+- **Clean entries**: rename any entry, give it an icon, hide the ones you never use, and Btrfs
+  snapshots (grub-btrfs, Timeshift) get a short « Snapshots » entry with its own icon.
+- **Accessible**: a high contrast style with larger text.
+
 ## Features
 
 - **GRUB theme** with icons for Ubuntu, Windows, Debian, Fedora, Arch, Mint, Manjaro, Pop!_OS,
@@ -29,6 +50,7 @@ whole boot sequence looks consistent.
 - **Custom background**, darkened automatically to keep the menu readable
 - **Plymouth splash** matching the theme, with progress bar, messages and password prompt for
   encrypted disks
+- **Background folder**: a different image at each boot
 - **rEFInd variant** with large OS tiles
 - One-command install and a clean uninstall that restores your previous settings
 
@@ -74,18 +96,35 @@ style chosen at install time.
 
 ## Styles
 
-Four layouts, picked with `STYLE=` at install time. The Plymouth splash follows the same style.
+Five layouts, picked with `STYLE=` at install time, plus any imported theme. The Plymouth splash
+follows the same style.
 
 | `moderne` (here with `COUNTDOWN=ring`) | `light` |
 | --- | --- |
 | ![moderne](docs/screenshots/style-moderne-ring.png) | ![light](docs/screenshots/style-light.png) |
 | **`sidebar`** | **`hud`** |
 | ![sidebar](docs/screenshots/style-sidebar.png) | ![hud](docs/screenshots/style-hud.png) |
+| **`contrast`** | |
+| ![contrast](docs/screenshots/style-contrast.png) | |
 
 - **moderne**: glass panel, gradient background (default). `PANEL=left` or `right` moves it aside.
 - **light**: the same layout on a light background, dark text.
 - **sidebar**: full-height glass column on the left, starry constellation background.
 - **hud**: green terminal look, monospace font, circular countdown, corner brackets. `ACCENT` is ignored.
+- **contrast**: black background, white bold text, yellow selection, larger hints. `ACCENT` is ignored.
+
+### Imported themes
+
+```bash
+sudo moderne-boot theme add ~/Downloads/some-grub-theme.tar.gz   # a folder, .tar.* or .zip
+sudo moderne-boot install STYLE=some-grub-theme
+moderne-boot theme list
+sudo moderne-boot theme remove some-grub-theme
+```
+
+The theme keeps its own look; moderne-boot adds its features around it and fills in missing icons
+for the Reboot, Shut down, Theme and Snapshots entries. Install scripts shipped with the theme are
+never copied or run.
 
 ## Install (GRUB + Plymouth)
 
@@ -94,6 +133,9 @@ Four layouts, picked with `STYLE=` at install time. The Plymouth splash follows 
 ```bash
 sudo apt install ./moderne-boot_1.0.0_all.deb && moderne-boot
 ```
+
+**Arch Linux and Fedora**: `packaging/arch/PKGBUILD` (`makepkg -si`) and `packaging/rpm/moderne-boot.spec`
+(`rpmbuild -ba`) package the release binary, with the man page and shell completion.
 
 **With the single-file binary** (also on the Releases page, needs only Python 3):
 
@@ -132,15 +174,15 @@ sudo moderne-boot install ACCENT='#3584e4'                      # any color
 
 | Option | Values (default first) | Effect |
 | --- | --- | --- |
-| `STYLE` | `moderne`, `light`, `sidebar`, `hud` | Layout (see [Styles](#styles)) |
-| `COUNTDOWN` | `bar`, `ring` | Countdown shape for the `moderne` and `light` styles |
-| `PANEL` | `center`, `left`, `right` | Panel position for the `moderne` and `light` styles |
+| `STYLE` | `moderne`, `light`, `sidebar`, `hud`, `contrast`, an imported theme | Layout (see [Styles](#styles)) |
+| `COUNTDOWN` | `bar`, `ring` | Countdown shape for the `moderne`, `light` and `contrast` styles |
+| `PANEL` | `center`, `left`, `right` | Panel position for the `moderne`, `light` and `contrast` styles |
 | `ICONS` | `color`, `mono` | System logos in their colors (Windows blue, Ubuntu orange…) or all in the text color |
 | `FONT` | `inter`, `noto`, `dejavu` | Text font (`hud` always uses JetBrains Mono) |
 | `STYLE_MENU` | `1` / `0` | **Theme** entry in the GRUB menu to switch style at boot |
 | `INSTALL_APP` | `1` / `0` | Install the `moderne-boot` settings manager |
 | `ACCENT` | `violet`, `bleu`, `vert`, `orange`, `rose`, `auto`, `wallpaper`, `#rrggbb` | Selection and countdown color. `auto` follows the distribution (Ubuntu orange, Fedora blue…), `wallpaper` is taken from the background |
-| `BACKGROUND` | path to a PNG/JPG, or `desktop` | Your own background (darkened automatically). `desktop` uses the current GNOME, KDE or Xfce wallpaper, blurred, and follows it: when the wallpaper changes, the menu is updated at the next shutdown (`moderne-boot-sync.service`) |
+| `BACKGROUND` | path to a PNG/JPG, a folder, or `desktop` | Your own background (darkened automatically). A folder shows a different image at each boot. `desktop` uses the current GNOME, KDE or Xfce wallpaper, blurred, and follows it: when the wallpaper changes, the menu is updated at the next shutdown (`moderne-boot-sync.service`) |
 | `SEAMLESS` | `1` / `0` | Keep GRUB's video mode for Linux (`GRUB_GFXPAYLOAD_LINUX=keep`): no flicker before the splash |
 | `TITLE` | text | Custom title instead of « Choose an operating system » |
 | `THEME_LANG` | `auto`, `en`, `fr`, `es`, `de`, `it`, `pt` | Language of the texts |
@@ -151,6 +193,8 @@ sudo moderne-boot install ACCENT='#3584e4'                      # any color
 | `OS_PROBER` | `1`, `0` | Detect other systems |
 | `SHORT_NAMES` | `1`, `0` | Short entry names: « Windows » instead of « Windows Boot Manager (on /dev/…) », « Ubuntu · advanced options », « Linux 6.8.0 · recovery », « Memory test », « UEFI settings » |
 | `HIDE_ENTRIES` | any of `memtest advanced firmware` | Entries to hide (space separated) |
+| `ENTRY_NAMES` | `Old title=New title;…` | Rename entries (titles as listed by `moderne-boot entries`) |
+| `ENTRY_ICONS` | `Title=icon;…` | Icon of an entry: `arch`, `debian`, `fedora`, `windows`, `linux`… |
 | `DEFAULT_ENTRY` | an entry title, e.g. `Windows` | Always boot this entry by default (`moderne-boot entries` lists the titles). Empty: last choice or first entry |
 | `EDIT_PASSWORD` | `0`, `1` | Ask for a password (user `admin`) before editing an entry (`e`) or opening the console (`c`). Booting stays free. The first time, give the hash in `EDIT_PASSWORD_HASH` (from `grub-mkpasswd-pbkdf2`); both managers do it for you |
 | `POWER_ENTRIES` | `1`, `0` | Reboot / Shut down entries |
@@ -167,6 +211,7 @@ so the menu is resized.
 ### Uninstall
 
 ```bash
+moderne-boot uninstall --dry-run   # what would be removed or restored
 sudo moderne-boot uninstall
 ```
 
@@ -175,9 +220,29 @@ puts back the original GRUB scripts. With the package, `sudo apt remove moderne-
 
 Short names, hidden entries and the edit password work through small wrappers
 (`/etc/grub.d/*.moderne`) that run the original scripts, which are made non-executable. If a GRUB
-update makes an original executable again, its wrapper steps aside and the default names come back
-until the next install. If `grub-mkconfig` fails with the wrappers, the installer restores the
-originals by itself.
+update makes an original executable again, its wrapper steps aside; the package manager hook then
+runs `moderne-boot repair`, which applies the theme again. If `grub-mkconfig` fails with the wrappers,
+the installer restores the originals by itself.
+
+## Keeping it healthy
+
+```bash
+moderne-boot status           # what is installed, auto repair, background sync, next boot
+moderne-boot doctor           # GRUB version, UEFI / Secure Boot, hidden menu, os-prober, theme files…
+sudo moderne-boot repair      # apply the theme again if a GRUB update undid part of it
+moderne-boot history          # previous settings, newest first
+sudo moderne-boot rollback    # back to the previous settings (rollback 3: three changes back)
+```
+
+## Share your setup
+
+```bash
+moderne-boot preset export                  # prints mb1:eNo…
+sudo moderne-boot preset import mb1:eNo…    # apply someone else's look (--dry-run to preview)
+```
+
+Codes hold the look only: background paths, the default entry, renamed entries and the password are
+left out.
 
 ## rEFInd variant
 
@@ -216,7 +281,7 @@ accents. Its Ubuntu package is not signed by Microsoft: with Secure Boot enabled
 src/moderne_boot/      the application (installer, entry filter, terminal menu, GTK window, VM test)
 tools/build_assets/    generates every image, font and icon into src/moderne_boot/data/
 themes/plymouth/       Plymouth script and theme sources
-packaging/             Debian package
+packaging/             Debian, Arch and Fedora packages, man page
 tests/                 unit tests and golden snapshots of a full install on a fake system
 ```
 
@@ -230,6 +295,9 @@ make dist        # dist/moderne-boot, the .deb and the source archive, copied to
 make previews    # docs/screenshots, needs the `moderne-boot test` requirements
 PYTHONPATH=src python3 -m moderne_boot entries   # run from the sources
 ```
+
+`man moderne-boot` documents every command; `moderne-boot completion bash|zsh` prints the shell
+completion (installed with the packages and by `moderne-boot install`).
 
 `tests/snapshot.py` rewrites the golden snapshots after an intended change.
 Pushing a `v*` tag builds the binary and the package and attaches them to a GitHub release.
