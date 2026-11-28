@@ -12,6 +12,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from . import config, desktop, preset, state
+from .app import APP_ID
 from .catalog import translate
 from .installer import list_entries as read_entries
 from .reboot import tool as reboot_tool
@@ -554,7 +555,8 @@ def save_screenshot(window, path):
 
 def main(args):
     screenshot = args[1] if len(args) == 2 and args[0] == "--screenshot" else None
-    app = Adw.Application(application_id="io.github.moderneboot.Manager")
+    app = Adw.Application(application_id=APP_ID)
+    Gtk.Window.set_default_icon_name(APP_ID)
 
     def activate(a):
         window = Window(a)

@@ -14,7 +14,13 @@ install -m 755 "$BIN" "$ROOT/usr/bin/moderne-boot"
 install -m 644 "$SRC/LICENSE" "$ROOT/usr/share/doc/moderne-boot/copyright"
 install -m 644 "$SRC/README.md" "$ROOT/usr/share/doc/moderne-boot/"
 cp -r "$SRC/licenses" "$ROOT/usr/share/doc/moderne-boot/fonts"
-install -m 644 "$SRC/packaging/moderne-boot.desktop" "$ROOT/usr/share/applications/"
+APP_ID=io.github.ibrahimdans.ModerneBoot
+install -Dm644 "$SRC/packaging/$APP_ID.desktop" "$ROOT/usr/share/applications/$APP_ID.desktop"
+install -Dm644 "$SRC/packaging/$APP_ID.metainfo.xml" "$ROOT/usr/share/metainfo/$APP_ID.metainfo.xml"
+install -Dm644 "$SRC/src/moderne_boot/icon.svg" "$ROOT/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
+for size in 128 256; do
+  install -Dm644 "$SRC/packaging/icons/$APP_ID-$size.png" "$ROOT/usr/share/icons/hicolor/${size}x$size/apps/$APP_ID.png"
+done
 mkdir -p "$ROOT/usr/share/man/man1" "$ROOT/usr/share/bash-completion/completions" "$ROOT/usr/share/zsh/vendor-completions"
 gzip -9n < "$SRC/packaging/moderne-boot.1" > "$ROOT/usr/share/man/man1/moderne-boot.1.gz"
 "$BIN" completion bash > "$ROOT/usr/share/bash-completion/completions/moderne-boot"
@@ -31,11 +37,21 @@ Recommends: whiptail, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, pkexec | policyk
 Suggests: qemu-system-x86, ovmf, xorriso, mtools, grub-efi-amd64-bin
 Section: admin
 Priority: optional
-Description: Modern boot theme for GRUB, Plymouth and rEFInd
- Five styles (moderne, light, sidebar, hud, contrast) and imported themes, accent colors,
- fonts, a theme switch in
- the GRUB menu and a settings manager (terminal and GTK). The package installs
- the tools only: run "moderne-boot" or open "Moderne Boot" to apply the theme.
+Description: Modern theme for the GRUB boot menu, Plymouth and rEFInd
+ Moderne Boot gives the whole boot sequence one consistent look: a dark
+ gradient background, a translucent menu with one icon per system, an accent
+ color for the selection and the countdown, and a matching Plymouth splash.
+ .
+ Features:
+  - five styles (moderne, light, sidebar, hud, high contrast) and any
+    imported GRUB theme, with a theme switch in the boot menu
+  - accent colors, fonts, custom backgrounds or the desktop wallpaper
+  - short, renamed or hidden entries, a default system, an edit password
+  - preview with "moderne-boot install --dry-run" or in a virtual machine
+  - kept after GRUB updates, rollback and clean uninstall
+ .
+ The package installs the tools only: open "Moderne Boot" from the
+ applications menu, or run "moderne-boot" in a terminal, to apply the theme.
 CONTROL
 cat > "$ROOT/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh

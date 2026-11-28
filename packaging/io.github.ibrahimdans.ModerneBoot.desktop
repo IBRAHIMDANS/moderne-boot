@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Moderne Boot
+GenericName=Boot Menu Theme
+Comment=Theme and set up the GRUB boot menu and the Plymouth splash
+Comment[fr]=Personnaliser le menu de démarrage GRUB et l'écran Plymouth
+Exec=moderne-boot gui
+Icon=io.github.ibrahimdans.ModerneBoot
+Terminal=false
+Categories=Settings;System;GTK;
+Keywords=grub;boot;bootloader;theme;plymouth;splash;refind;démarrage;
+StartupNotify=true

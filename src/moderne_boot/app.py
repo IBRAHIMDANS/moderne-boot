@@ -1,5 +1,6 @@
 import shutil
 import subprocess
+from importlib.resources import files
 from pathlib import Path
 
 from . import bundle
@@ -7,15 +8,23 @@ from .resources import archive
 from .system import remove, target_user, which
 
 PACKAGED = Path("/usr/bin/moderne-boot")
-DESKTOP = """[Desktop Entry]
+APP_ID = "io.github.ibrahimdans.ModerneBoot"
+DESKTOP = f"""[Desktop Entry]
 Type=Application
 Name=Moderne Boot
-Comment=Configure the GRUB boot menu theme
+GenericName=Boot Menu Theme
+Comment=Theme and set up the GRUB boot menu and the Plymouth splash
+Comment[fr]=Personnaliser le menu de démarrage GRUB et l'écran Plymouth
 Exec=moderne-boot gui
-Icon=preferences-desktop-theme
+Icon={APP_ID}
 Terminal=false
-Categories=Settings;System;
+Categories=Settings;System;GTK;
+Keywords=grub;boot;bootloader;theme;plymouth;splash;refind;démarrage;
+StartupNotify=true
 """
+DESKTOP_FILE = f"usr/local/share/applications/{APP_ID}.desktop"
+LEGACY_DESKTOP_FILE = "usr/local/share/applications/moderne-boot.desktop"
+ICON_FILE = f"usr/local/share/icons/hicolor/scalable/apps/{APP_ID}.svg"
 LEGACY_LINKS = ("moderne-boot-gui", "moderne-boot-test")
 APT_HOOK = "etc/apt/apt.conf.d/99moderne-boot"
 PACMAN_HOOK = "etc/pacman.d/hooks/moderne-boot.hook"
@@ -57,9 +66,11 @@ def install(prefix=""):
         target.chmod(0o755)
     elif not source:
         bundle.build(target)
-    applications = root(prefix) / "usr/local/share/applications"
-    applications.mkdir(parents=True, exist_ok=True)
-    (applications / "moderne-boot.desktop").write_text(DESKTOP)
+    remove(root(prefix) / LEGACY_DESKTOP_FILE)
+    for name, data in ((DESKTOP_FILE, DESKTOP.encode()), (ICON_FILE, (files(__package__) / "icon.svg").read_bytes())):
+        path = root(prefix) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
     from .completion import BASH, ZSH
     for name, text in ((BASH_COMPLETION, BASH), (ZSH_COMPLETION, ZSH)):
         path = root(prefix) / name
@@ -68,7 +79,7 @@ def install(prefix=""):
 
 
 def uninstall(prefix=""):
-    remove(root(prefix) / "usr/local/share/applications/moderne-boot.desktop")
+    remove(*(root(prefix) / name for name in (DESKTOP_FILE, LEGACY_DESKTOP_FILE, ICON_FILE)))
     remove(root(prefix) / BASH_COMPLETION, root(prefix) / ZSH_COMPLETION)
     remove_legacy(prefix)
     if not packaged():

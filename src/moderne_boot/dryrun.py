@@ -15,6 +15,8 @@ COPIED = ["etc/default/grub", "etc/default/grub.bak-before-moderne", "etc/os-rel
           "etc/locale.conf", "etc/moderne-boot.conf", "etc/moderne-boot.disabled", "etc/moderne-boot/themes",
           "var/lib/moderne-boot", "etc/systemd/system/moderne-boot-sync.service", "etc/apt/apt.conf.d/99moderne-boot",
           "etc/pacman.d/hooks/moderne-boot.hook", "usr/local/share/applications/moderne-boot.desktop",
+          "usr/local/share/applications/io.github.ibrahimdans.ModerneBoot.desktop",
+          "usr/local/share/icons/hicolor/scalable/apps/io.github.ibrahimdans.ModerneBoot.svg",
           "usr/local/share/bash-completion/completions/moderne-boot", "usr/local/share/zsh/site-functions/_moderne-boot"]
 DIRS = ["usr/share/plymouth/themes", "etc/systemd/system", "etc/apt/apt.conf.d", "etc/pacman.d"]
 SHOWN_DIFFS = ("etc/default/grub", "etc/moderne-boot.conf")

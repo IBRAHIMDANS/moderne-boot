@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ibrahimdans.ModerneBoot</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Moderne Boot</name>
+  <summary>A modern theme for the GRUB boot menu and Plymouth splash</summary>
+  <summary xml:lang="fr">Un thème moderne pour le menu GRUB et l'écran Plymouth</summary>
+  <developer id="io.github.ibrahimdans">
+    <name>Ibrahima DANSOKO</name>
+  </developer>
+  <description>
+    <p>
+      Moderne Boot gives the whole boot sequence one consistent look: a dark gradient background, a
+      translucent menu with one icon per system, an accent color for the selection and the countdown,
+      and a matching Plymouth splash with its disk unlock prompt.
+    </p>
+    <p xml:lang="fr">
+      Moderne Boot donne la même allure à tout le démarrage : un fond en dégradé sombre, un menu
+      translucide avec une icône par système, une couleur d'accent pour la sélection et le compte à
+      rebours, et un écran Plymouth assorti avec la saisie du mot de passe de chiffrement.
+    </p>
+    <p>Change everything from a window, without editing a single file:</p>
+    <p xml:lang="fr">Tout se règle depuis une fenêtre, sans éditer un seul fichier :</p>
+    <ul>
+      <li>Five styles (moderne, light, sidebar, hud, high contrast), five accent colors or any color, and any GRUB theme you import</li>
+      <li xml:lang="fr">Cinq styles (moderne, clair, barre latérale, hud, contraste élevé), cinq couleurs d'accent ou n'importe laquelle, et tout thème GRUB importé</li>
+      <li>Short entry names, custom names and icons, hidden entries, a default system and a password to edit entries</li>
+      <li xml:lang="fr">Noms d'entrées courts, renommage et icônes, entrées masquées, système par défaut et mot de passe d'édition</li>
+      <li>Your own background, a folder of images or the desktop wallpaper, darkened to keep the menu readable</li>
+      <li xml:lang="fr">Votre fond d'écran, un dossier d'images ou le fond du bureau, assombri pour garder le menu lisible</li>
+      <li>An exact preview, and a test of the real menu in a virtual machine before anything changes</li>
+      <li xml:lang="fr">Un aperçu exact, et un test du vrai menu dans une machine virtuelle avant tout changement</li>
+      <li>Kept in place after GRUB updates, with a one-click rollback and a clean uninstall</li>
+      <li xml:lang="fr">Conservé après les mises à jour de GRUB, avec retour arrière en un clic et désinstallation propre</li>
+    </ul>
+    <p>Applying a change asks for the administrator password. The same settings are available in the terminal with the moderne-boot command.</p>
+    <p xml:lang="fr">Appliquer un changement demande le mot de passe administrateur. Les mêmes réglages sont disponibles dans le terminal avec la commande moderne-boot.</p>
+  </description>
+  <launchable type="desktop-id">io.github.ibrahimdans.ModerneBoot.desktop</launchable>
+  <icon type="stock">io.github.ibrahimdans.ModerneBoot</icon>
+  <url type="homepage">https://github.com/IBRAHIMDANS/moderne-boot</url>
+  <url type="bugtracker">https://github.com/IBRAHIMDANS/moderne-boot/issues</url>
+  <url type="vcs-browser">https://github.com/IBRAHIMDANS/moderne-boot</url>
+  <categories>
+    <category>Settings</category>
+    <category>System</category>
+  </categories>
+  <keywords>
+    <keyword>grub</keyword>
+    <keyword>boot</keyword>
+    <keyword>bootloader</keyword>
+    <keyword>theme</keyword>
+    <keyword>plymouth</keyword>
+    <keyword>splash</keyword>
+    <keyword>refind</keyword>
+  </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#c9bcff</color>
+    <color type="primary" scheme_preference="dark">#2a1d6b</color>
+  </branding>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The boot menu with the default style</caption>
+      <caption xml:lang="fr">Le menu de démarrage avec le style par défaut</caption>
+      <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/default.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Your own background, darkened automatically</caption>
+      <caption xml:lang="fr">Votre propre fond, assombri automatiquement</caption>
+      <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/custom-background.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The light style with a circular countdown</caption>
+      <caption xml:lang="fr">Le style clair avec un compte à rebours circulaire</caption>
+      <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/style-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The sidebar style</caption>
+      <caption xml:lang="fr">Le style barre latérale</caption>
+      <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/style-sidebar.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The matching Plymouth splash, unlocking an encrypted disk</caption>
+      <caption xml:lang="fr">L'écran Plymouth assorti, au déverrouillage d'un disque chiffré</caption>
+      <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/plymouth.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="1.0.0" date="2026-12-21">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

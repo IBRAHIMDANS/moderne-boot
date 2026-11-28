@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1840"/>
+      <stop offset="1" stop-color="#07080f"/>
+    </linearGradient>
+    <radialGradient id="glowViolet" cx="0.18" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#5b34d6" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#5b34d6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBlue" cx="0.95" cy="1" r="0.6">
+      <stop offset="0" stop-color="#1a6fc4" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#1a6fc4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b6dff"/>
+      <stop offset="1" stop-color="#6a45f0"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="8" y="8" width="112" height="112" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="8" y="8" width="112" height="112" fill="url(#bg)"/>
+    <rect x="8" y="8" width="112" height="112" fill="url(#glowViolet)"/>
+    <rect x="8" y="8" width="112" height="112" fill="url(#glowBlue)"/>
+  </g>
+  <rect x="8.5" y="8.5" width="111" height="111" rx="25.5" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+  <rect x="22" y="26" width="84" height="64" rx="12" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.22"/>
+  <rect x="28" y="33" width="72" height="16" rx="5" fill="url(#accent)"/>
+  <rect x="32" y="36" width="10" height="10" rx="3" fill="#ffffff"/>
+  <rect x="47" y="39" width="36" height="4" rx="2" fill="#ffffff"/>
+  <circle cx="37" cy="61" r="4" fill="#ffffff" fill-opacity="0.75"/>
+  <rect x="47" y="59" width="30" height="4" rx="2" fill="#ffffff" fill-opacity="0.6"/>
+  <circle cx="37" cy="77" r="4" fill="#ffffff" fill-opacity="0.75"/>
+  <rect x="47" y="75" width="40" height="4" rx="2" fill="#ffffff" fill-opacity="0.6"/>
+  <rect x="36" y="100" width="56" height="4" rx="2" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="36" y="100" width="22" height="4" rx="2" fill="#8b6dff"/>
+</svg>
