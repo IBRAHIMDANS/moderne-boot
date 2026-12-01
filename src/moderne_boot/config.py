@@ -6,7 +6,7 @@ KEYS = [
     "THEME_LANG", "STYLE", "COUNTDOWN", "ACCENT", "FONT", "SCALE", "GFXMODE", "BACKGROUND", "TIMEOUT", "REMEMBER",
     "OS_PROBER", "SHORT_NAMES", "POWER_ENTRIES", "RECOVERY", "TUNE", "PLYMOUTH", "TITLE", "HIDE_MENU",
     "MAX_VISIBLE", "SHOW_VERSION", "STYLE_MENU", "SEAMLESS", "ICONS", "PANEL", "DEFAULT_ENTRY", "HIDE_ENTRIES",
-    "EDIT_PASSWORD", "ENTRY_NAMES", "ENTRY_ICONS",
+    "EDIT_PASSWORD", "ENTRY_NAMES", "ENTRY_ICONS", "PROTECT_ENTRIES",
 ]
 
 DEFAULTS = {
@@ -15,7 +15,7 @@ DEFAULTS = {
     "SHORT_NAMES": "1", "POWER_ENTRIES": "1", "RECOVERY": "1", "TUNE": "0", "PLYMOUTH": "1", "TITLE": "",
     "HIDE_MENU": "0", "MAX_VISIBLE": "8", "SHOW_VERSION": "1", "STYLE_MENU": "1", "SEAMLESS": "1",
     "ICONS": "color", "PANEL": "center", "DEFAULT_ENTRY": "", "HIDE_ENTRIES": "", "EDIT_PASSWORD": "0",
-    "ENTRY_NAMES": "", "ENTRY_ICONS": "",
+    "ENTRY_NAMES": "", "ENTRY_ICONS": "", "PROTECT_ENTRIES": "",
 }
 
 STYLES = ["moderne", "light", "sidebar", "hud", "contrast"]
@@ -95,6 +95,10 @@ def validate(settings, data_dir, prefix=""):
         errors.append("SCALE must be auto, 1 or 2")
     if settings["STYLE"] not in all_styles(prefix):
         errors.append(f"unknown STYLE '{settings['STYLE']}' ({', '.join(all_styles(prefix))})")
+    protect = settings["PROTECT_ENTRIES"].replace(",", " ").split()
+    unknown = [w for w in protect if w not in ("recovery", "firmware", "memtest", "windows", "advanced")]
+    if unknown:
+        errors.append(f"PROTECT_ENTRIES: unknown '{unknown[0]}' (recovery, firmware, memtest, windows, advanced)")
     if not settings["TIMEOUT"].isdigit():
         errors.append("TIMEOUT must be a number of seconds")
     if not settings["MAX_VISIBLE"].isdigit() or not 1 <= int(settings["MAX_VISIBLE"]) <= 30:

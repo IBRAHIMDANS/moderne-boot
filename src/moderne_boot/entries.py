@@ -36,6 +36,12 @@ skip { depth += braces($0); if (depth <= 0) skip = 0; next }
 }
 /^[[:space:]]*menuentry[[:space:]]/ && hidemem && /--class memtest/ { depth = braces($0); skip = depth > 0; next }
 /^[[:space:]]*(menuentry|submenu)[[:space:]]/ {
+  prot = 0
+  if (index(protect, " recovery ") && /(recovery mode|mode de dépannage|mode de récupération)/) prot = 1
+  if (index(protect, " firmware ") && /(uefi-firmware|UEFI Firmware Settings|Paramètres du micrologiciel UEFI)/) prot = 1
+  if (index(protect, " memtest ") && /--class memtest/) prot = 1
+  if (index(protect, " windows ") && /--class windows/) prot = 1
+  if (index(protect, " advanced ") && /^[[:space:]]*submenu[[:space:]]/ && /(Advanced options for|Options avancées pour) /) prot = 1
   if (short) {
     if (match($0, /[\047"](Advanced options for|Options avancées pour) /)) {
       q = substr($0, RSTART, 1); rest = substr($0, RSTART + RLENGTH); e = index(rest, q)
@@ -54,7 +60,7 @@ skip { depth += braces($0); if (depth <= 0) skip = 0; next }
   }
   if (t in rename) { $0 = set_title($0, rename[t]); t = rename[t] }
   if (t in icon) $0 = add_class($0, icon[t])
-  if (unres && $0 !~ /--unrestricted/) sub(/\{[[:space:]]*$/, "--unrestricted {")
+  if (unres && !prot && $0 !~ /--unrestricted/) sub(/\{[[:space:]]*$/, "--unrestricted {")
 }
 { print }'''
 
@@ -82,6 +88,14 @@ def dump_table(table):
     return ";".join(f"{key}={value}" for key, value in table.items())
 
 
+PROTECT_CHOICES = ("recovery", "firmware", "memtest", "windows", "advanced")
+
+
+def protect_list(settings):
+    words = [w for w in settings["PROTECT_ENTRIES"].replace(",", " ").split() if w in PROTECT_CHOICES]
+    return f" {' '.join(words)} " if words and settings["EDIT_PASSWORD"] == "1" else ""
+
+
 def filter_args(settings, words, unrestricted_only=False):
     short = settings["SHORT_NAMES"]
     hideadv = "1" if hidden(settings, "advanced") else "0"
@@ -91,7 +105,8 @@ def filter_args(settings, words, unrestricted_only=False):
         short = hideadv = hidemem = "0"
     values = {"short": short, "hideadv": hideadv, "hidemem": hidemem, "unres": unres, "adv": words["adv"],
               "rec": words["rec"], "mem": words["mem"], "ser": words["ser"], "uefi": words["uefi"],
-              "snap": words["snap"], "names": clean(settings["ENTRY_NAMES"]), "icons": clean(settings["ENTRY_ICONS"])}
+              "snap": words["snap"], "names": clean(settings["ENTRY_NAMES"]), "icons": clean(settings["ENTRY_ICONS"]),
+              "protect": protect_list(settings)}
     args = []
     for key, value in values.items():
         args += ["-v", f"{key}={value}"]

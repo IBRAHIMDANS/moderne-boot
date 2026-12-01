@@ -21,6 +21,7 @@ USAGE = """moderne-boot [command]
   test [--screenshot F]        open the real menu in a virtual machine
   entries                      list the boot menu entries
   reboot <entry>               boot <entry> once, then the usual default
+  reboot --firmware|--cancel   open the UEFI settings at next boot / cancel a one-time boot
   refind [--uninstall]         rEFInd theme (as root)
   config                       print the current settings
   completion bash|zsh          shell completion script
@@ -31,6 +32,9 @@ def parse_overrides(pairs):
     overrides = {}
     for pair in pairs:
         key, sep, value = pair.partition("=")
+        if sep and key == "INSTALL_APP" and value in ("0", "1"):
+            os.environ[key] = value
+            continue
         if not sep or key not in config.DEFAULTS:
             raise Error(f"unknown setting '{pair}' (expected KEY=value, see 'moderne-boot config')")
         overrides[key] = value
@@ -113,9 +117,13 @@ def run(command, args):
         from .installer import filter_entries
         sys.stdout.write(filter_entries(sys.stdin.read(), prefix()))
     elif command == "reboot":
-        from .reboot import reboot_into
+        from .reboot import cancel, reboot_firmware, reboot_into
+        if args == ["--firmware"]:
+            return reboot_firmware()
+        if args == ["--cancel"]:
+            return cancel()
         if not args:
-            raise Error("usage: moderne-boot reboot <entry>   (see: moderne-boot entries)")
+            raise Error("usage: moderne-boot reboot <entry>|--firmware|--cancel   (see: moderne-boot entries)")
         return reboot_into(" ".join(args))
     elif command == "config":
         settings = config.load(prefix(), environ={})

@@ -2437,7 +2437,7 @@
  ],
  "etc/grub.d/10_linux.moderne": [
   "0o700",
-  "449b1f6f6605ac1c4321b4682e1d5d52da25841b16bbae3545f4cd0f51f78555"
+  "0b5e39d715f8e094c7d45ea2c96200fc94804204a3d7863410a9361d1692aff9"
  ],
  "etc/grub.d/20_memtest86+": [
   "0o600",
@@ -2449,7 +2449,7 @@
  ],
  "etc/grub.d/30_uefi-firmware.moderne": [
   "0o700",
-  "4c4366eb26607ebdbe4462be9771e436e69e661680999208be1c2b340256ac75"
+  "a011676da0c1fe83d4022738915669d2c8c7124453e7153950efef39a035dbae"
  ],
  "etc/grub.d/40_custom": [
   "0o600",
@@ -2457,7 +2457,7 @@
  ],
  "etc/grub.d/40_custom.moderne": [
   "0o700",
-  "84e51e5b02d46f6b5dc67e95869c459ee4dbefae33ef60144cae03c6f7ff10e7"
+  "f0a2257afa89de24f2d71656d08e656e5e6cf7ef0d0c2bf7107a5c15a71e46e1"
  ],
  "etc/grub.d/41_moderne_styles": [
   "0o700",
@@ -2469,7 +2469,7 @@
  ],
  "etc/moderne-boot.conf": [
   "0o600",
-  "e3255f4865829edbeedf85de61ef7fec8b8351556373183cb762e75fc1f2c4ae"
+  "7d855a614a93077c54b12adb05b775ca6800d813264b6dfb73eeed494ffb62b3"
  ],
  "etc/moderne-boot.disabled": [
   "0o600",

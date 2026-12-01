@@ -58,6 +58,9 @@ List the boot menu entries.
 .B reboot \fIentry\fR
 Boot the first entry containing \fIentry\fR once, then the usual default.
 .TP
+.BR reboot " " \-\-firmware " | " \-\-cancel
+Restart into the UEFI settings, or forget a planned one-time boot.
+.TP
 .BR refind " [" \-\-uninstall "] [" \-\-accent " \fIname\fR] [" \-\-scale " \fIn\fR] [" \-\-timeout " \fIs\fR]"
 Install the rEFInd variant.
 .TP
@@ -86,6 +89,9 @@ Icons per entry, as \fITitle\fR=\fIicon\fR separated by semicolons (arch, debian
 .TP
 .B HIDE_ENTRIES
 Any of memtest, advanced, firmware.
+.TP
+.B PROTECT_ENTRIES
+Any of recovery, firmware, windows, memtest, advanced: with EDIT_PASSWORD=1 they ask for the password.
 .PP
 See the README for the full list: FONT, COUNTDOWN, TIMEOUT, THEME_LANG, TITLE, PANEL, ICONS,
 DEFAULT_ENTRY, EDIT_PASSWORD, SHORT_NAMES, PLYMOUTH and more.

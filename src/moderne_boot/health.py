@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 from pathlib import Path
 
 from . import app, config, state
@@ -68,8 +69,45 @@ def status(prefix=""):
     if grubenv.is_file():
         match = re.search(r"^next_entry=(.+)$", grubenv.read_text(errors="replace"), re.M)
         if match:
-            print(f"{'next boot':<15}{match.group(1)} (once)")
+            print(f"{'next boot':<15}{match.group(1)} (once, cancel: sudo moderne-boot reboot --cancel)")
+    if not prefix:
+        line = boot_time()
+        if line:
+            print(f"{'last boot':<15}{line}")
     return 0
+
+
+def boot_time():
+    text = output(["systemd-analyze"]) if which("systemd-analyze") else ""
+    parts = dict((name, float(value)) for value, name in re.findall(r"([0-9.]+)s \((\w+)\)", text.split("=")[0]))
+    if "loader" not in parts:
+        return ""
+    names = {"firmware": "firmware", "loader": "GRUB", "kernel": "kernel", "initrd": "initrd", "userspace": "system"}
+    line = " · ".join(f"{names.get(k, k)} {v:.1f}s" for k, v in parts.items())
+    total = re.search(r"= ([0-9.]+)s", text)
+    return line + (f" = {float(total.group(1)):.1f}s" if total else "")
+
+
+def theme_files(theme):
+    folder = theme.parent
+    found = re.findall(r'(?:desktop-image|file|\w+_style)\s*[:=]\s*"([^"]+\.png)"', theme.read_text(errors="replace"))
+    return [value for value in dict.fromkeys(found) if not list(folder.glob(value))]
+
+
+def boot_space(root):
+    boot = root / "boot"
+    if not boot.is_dir():
+        return []
+    results = []
+    free = shutil.disk_usage(boot).free // 2**20
+    if free < 100:
+        results.append((FAIL, f"/boot has only {free} MB free: kernel updates will fail (remove old kernels)"))
+    elif free < 300:
+        results.append((WARN, f"/boot has {free} MB free: remove old kernels soon"))
+    kernels = len(list(boot.glob("vmlinuz-*")))
+    if kernels > 3:
+        results.append((WARN, f"{kernels} kernels in /boot: the menu is longer than needed (sudo apt autoremove)"))
+    return results
 
 
 def secure_boot():
@@ -129,6 +167,15 @@ def checks(prefix=""):
         results.append((WARN, f"/boot is on {fstype}: GRUB cannot remember the last choice"))
     if not (root / "usr/share/plymouth/themes").is_dir():
         results.append((WARN, "Plymouth is not installed: no themed boot splash"))
+    results.extend(boot_space(root))
+    line = boot_time() if not prefix else ""
+    if line:
+        results.append((OK, f"last boot: {line}"))
+    style_dir = config.themes_dir(prefix)
+    for theme in sorted(style_dir.glob("*/theme.txt")) if style_dir.is_dir() else []:
+        missing = theme_files(theme)
+        if missing:
+            results.append((WARN, f"imported theme {theme.parent.name} misses {', '.join(missing[:3])}"))
     return results
 
 

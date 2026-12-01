@@ -557,7 +557,7 @@
  ],
  "etc/moderne-boot.conf": [
   "0o600",
-  "13fad39061aca15988761c5327563f85ae90014dc51945627bba0fff70a5f5a4"
+  "9192227d76d76c1fda05cb3549dcdcadbe02d3f0fc5f96ba80932c98f0783316"
  ],
  "etc/moderne-boot.disabled": [
   "0o600",

@@ -1,7 +1,8 @@
 COMMANDS = ["install", "uninstall", "gui", "test", "entries", "reboot", "refind", "config", "status", "doctor",
             "repair", "history", "rollback", "theme", "preset", "completion"]
 KEYS = ["STYLE=", "ACCENT=", "FONT=", "COUNTDOWN=", "TIMEOUT=", "THEME_LANG=", "BACKGROUND=", "PANEL=", "ICONS=",
-        "TITLE=", "DEFAULT_ENTRY=", "HIDE_ENTRIES=", "ENTRY_NAMES=", "ENTRY_ICONS=", "SHORT_NAMES=", "PLYMOUTH="]
+        "TITLE=", "DEFAULT_ENTRY=", "HIDE_ENTRIES=", "ENTRY_NAMES=", "ENTRY_ICONS=", "SHORT_NAMES=", "PLYMOUTH=",
+        "PROTECT_ENTRIES=", "EDIT_PASSWORD="]
 
 BASH = """_moderne_boot() {
   local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[1]}
@@ -16,6 +17,7 @@ BASH = """_moderne_boot() {
     refind) COMPREPLY=($(compgen -W "--uninstall --accent --scale --timeout" -- "$cur")) ;;
     test) COMPREPLY=($(compgen -W "--screenshot" -- "$cur")) ;;
     completion) COMPREPLY=($(compgen -W "bash zsh" -- "$cur")) ;;
+    reboot) COMPREPLY=($(compgen -W "--firmware --cancel" -- "$cur")) ;;
   esac
 }
 complete -F _moderne_boot moderne-boot
@@ -34,6 +36,7 @@ _moderne_boot() {
     preset) compadd export import ;;
     refind) compadd -- --uninstall --accent --scale --timeout ;;
     completion) compadd bash zsh ;;
+    reboot) compadd -- --firmware --cancel ;;
   esac
 }
 _moderne_boot "$@"

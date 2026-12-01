@@ -250,6 +250,7 @@ class Grub:
             f"  -v adv={sh_quote(w['adv'])} -v rec={sh_quote(w['rec'])} -v mem={sh_quote(w['mem'])} "
             f"-v ser={sh_quote(w['ser'])} -v uefi={sh_quote(w['uefi'])} -v snap={sh_quote(w['snap'])} \\",
             f"  -v names={sh_quote(entries.clean(s['ENTRY_NAMES']))} -v icons={sh_quote(entries.clean(s['ENTRY_ICONS']))} "
+            f"-v protect={sh_quote(entries.protect_list(s))} "
             f"{sh_quote(entries.FILTER)}",
         ]
         path = self.grubd / f"{name}.moderne"

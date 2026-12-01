@@ -71,6 +71,24 @@ class EntryFilterTest(unittest.TestCase):
         out = entries.filter_text(SNAPSHOTS, settings, i18n.texts("en"))
         self.assertIn("menuentry 'Its mine'", out)
 
+    def test_protected_entries_need_the_password(self):
+        out = self.run_filter(EDIT_PASSWORD="1", PROTECT_ENTRIES="windows")
+        self.assertIn("menuentry 'Ubuntu' --class ubuntu --class os $menuentry_id_option 'gnulinux-simple' --unrestricted {", out)
+        self.assertRegex(out, r"menuentry 'Windows[^\n]*--class windows --class os \{")
+
+    def test_protection_is_off_without_password(self):
+        out = self.run_filter(PROTECT_ENTRIES="windows")
+        self.assertNotIn("--unrestricted", out)
+
+
+class DoctorChecksTest(unittest.TestCase):
+    def test_missing_theme_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            theme = Path(tmp) / "theme.txt"
+            theme.write_text('desktop-image: "bg.png"\n+ boot_menu { item_pixmap_style = "item_*.png" }\n')
+            (Path(tmp) / "item_c.png").touch()
+            self.assertEqual(health.theme_files(theme), ["bg.png"])
+
 
 class ExternalThemeTest(Sandbox):
     def make_theme(self):
@@ -210,6 +228,17 @@ class ValidationTest(Sandbox):
         result = cli(self.root, "install", "TIMEOUT=abc")
         self.assertEqual(result.returncode, 1)
         self.assertIn("TIMEOUT", result.stderr)
+
+    def test_unknown_protected_entry(self):
+        result = cli(self.root, "install", "PROTECT_ENTRIES=windows kitchen")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("kitchen", result.stderr)
+
+    def test_install_app_is_accepted_as_argument(self):
+        result = cli(self.root, "install", "--dry-run", "INSTALL_APP=0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("/usr/local/bin", result.stdout)
+        self.assertNotIn("package manager hook", result.stdout)
 
     def test_unknown_style_lists_choices(self):
         result = cli(self.root, "install", "STYLE=nope")

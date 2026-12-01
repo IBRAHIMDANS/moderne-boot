@@ -185,7 +185,22 @@ class Manager:
         choice = self.ui.menu(title, t("Protège les touches e et c (utilisateur : admin). Démarrer un système reste libre.",
                                        "Protects the e and c keys (user: admin). Booting a system stays free."),
                               [("set", t("Définir un mot de passe", "Set a password")),
+                               ("protect", t("Entrées protégées…", "Protected entries…")),
                                ("off", t("Aucun mot de passe", "No password"))], width=76)
+        if choice == "protect":
+            items = [("recovery", t("Mode de récupération (shell root)", "Recovery mode (root shell)")),
+                     ("firmware", t("Paramètres UEFI", "UEFI settings")),
+                     ("windows", "Windows"),
+                     ("memtest", t("Test mémoire", "Memory test")),
+                     ("advanced", t("Options avancées", "Advanced options"))]
+            chosen = self.ui.checklist(t("Entrées protégées", "Protected entries"), items,
+                                       self.conf["PROTECT_ENTRIES"].replace(",", " ").split())
+            if chosen is not None:
+                self.conf["PROTECT_ENTRIES"] = " ".join(chosen)
+                if chosen and self.conf["EDIT_PASSWORD"] != "1":
+                    self.ui.message(t("Définissez aussi un mot de passe, sinon ces entrées restent libres.",
+                                      "Set a password too, otherwise these entries stay free."), width=60)
+            return
         if choice == "off":
             self.conf["EDIT_PASSWORD"], self.password_hash = "0", ""
             return
