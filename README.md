@@ -1,16 +1,69 @@
-# Moderne — a modern boot theme for GRUB, Plymouth and rEFInd
+<p align="center">
+  <img src="src/moderne_boot/icon.svg" alt="Moderne Boot logo" width="112" height="112">
+</p>
 
-[Version française](README.fr.md)
+<h1 align="center">Moderne Boot</h1>
 
-A dark, minimal boot experience: gradient background, centered translucent menu, one icon per
-system, an accent color for the selection and the countdown, and a matching Plymouth splash so the
-whole boot sequence looks consistent.
+<p align="center">
+  <b>A modern boot theme for GRUB, Plymouth and rEFInd, and the app to set it up.</b><br>
+  Preview it before it touches anything, keep it after every GRUB update, undo it in one command.
+</p>
 
-![Moderne GRUB theme](docs/screenshots/default.png)
+<p align="center">
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/releases/latest"><img src="https://img.shields.io/github/v/release/IBRAHIMDANS/moderne-boot?label=release&color=7c5cff" alt="Latest release"></a>
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/releases"><img src="https://img.shields.io/github/downloads/IBRAHIMDANS/moderne-boot/total?color=2f80ed" alt="Downloads"></a>
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/actions/workflows/ci.yml"><img src="https://github.com/IBRAHIMDANS/moderne-boot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/tested%20on-GRUB%202.12-27ae60" alt="Tested on GRUB 2.12">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+
+<p align="center">
+  <a href="README.fr.md">Version française</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/default.png" alt="The Moderne GRUB menu: a translucent panel on a dark violet gradient, Ubuntu selected" width="820"><br>
+  <sub>Gradient background, translucent menu, one icon per system, an accent color for the selection and the countdown.</sub>
+</p>
 
 | Custom background | Plymouth (disk unlock) | rEFInd variant |
 | --- | --- | --- |
 | ![](docs/screenshots/custom-background.png) | ![](docs/screenshots/plymouth.png) | ![](docs/screenshots/refind.png) |
+
+<p align="center">
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/releases/latest"><img src="https://img.shields.io/badge/Download-.deb%20%C2%B7%20single%20file-7c5cff?style=for-the-badge&logo=linux&logoColor=white" alt="Download the latest release"></a>
+</p>
+
+<p align="center">
+  <a href="#install-grub--plymouth">Install</a>
+  ·
+  <a href="#styles">Styles</a>
+  ·
+  <a href="#troubleshooting">Troubleshooting</a>
+  ·
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/issues/new">Report a bug</a>
+</p>
+
+<p align="center">
+  <sub>If it made your boot screen nicer, a ⭐ on GitHub helps other people find it.</sub>
+</p>
+
+## Quick start
+
+```bash
+sudo apt install ./moderne-boot_1.0.0_all.deb   # Debian, Ubuntu, Mint, Pop!_OS…
+moderne-boot install --dry-run                  # see what would change, nothing is touched
+moderne-boot                                    # pick a style, then « Apply »
+```
+
+Or open **Moderne Boot** from the applications menu. No package? The single-file binary from the
+Releases page runs as is: `chmod +x moderne-boot && ./moderne-boot` ([details](#install-grub--plymouth)).
+
+## Contents
+
+- [What sets it apart](#what-sets-it-apart) · [Features](#features) · [Settings manager](#settings-manager) · [Styles](#styles)
+- [Install](#install-grub--plymouth) · [Keeping it healthy](#keeping-it-healthy) · [Share your setup](#share-your-setup) · [rEFInd variant](#refind-variant)
+- [Troubleshooting](#troubleshooting) · [Development](#development) · [Technical notes](#technical-notes) · [License](#license)
 
 ## What sets it apart
 
@@ -144,6 +197,17 @@ chmod +x moderne-boot
 sudo ./moderne-boot install       # also copies itself to /usr/local/bin/moderne-boot
 ```
 
+**Portable, nothing installed but the theme**: the same file runs from anywhere, a USB stick
+included. `./moderne-boot` and `./moderne-boot gui` open the managers straight from the file, and
+`INSTALL_APP=0` applies the theme without copying the tool, the menu entry or the GRUB update hook
+(the theme is then not put back by itself after a GRUB update: run the file again).
+
+```bash
+./moderne-boot install --dry-run                 # preview, no root needed
+sudo ./moderne-boot install INSTALL_APP=0        # only the theme, the tool stays on the stick
+sudo ./moderne-boot uninstall                    # back to the original menu
+```
+
 **From the sources**:
 
 ```bash
@@ -197,6 +261,7 @@ sudo moderne-boot install ACCENT='#3584e4'                      # any color
 | `ENTRY_ICONS` | `Title=icon;…` | Icon of an entry: `arch`, `debian`, `fedora`, `windows`, `linux`… |
 | `DEFAULT_ENTRY` | an entry title, e.g. `Windows` | Always boot this entry by default (`moderne-boot entries` lists the titles). Empty: last choice or first entry |
 | `EDIT_PASSWORD` | `0`, `1` | Ask for a password (user `admin`) before editing an entry (`e`) or opening the console (`c`). Booting stays free. The first time, give the hash in `EDIT_PASSWORD_HASH` (from `grub-mkpasswd-pbkdf2`); both managers do it for you |
+| `PROTECT_ENTRIES` | any of `recovery firmware windows memtest advanced` | With `EDIT_PASSWORD=1`, these entries also ask for the password (recovery mode otherwise opens a root shell to anyone) |
 | `POWER_ENTRIES` | `1`, `0` | Reboot / Shut down entries |
 | `RECOVERY` | `1`, `0` | `0` hides the recovery mode entries |
 | `HIDE_MENU` | `0`, `1` | `1` hides the menu when there is a single system (Esc shows it) |
@@ -228,10 +293,12 @@ the installer restores the originals by itself.
 
 ```bash
 moderne-boot status           # what is installed, auto repair, background sync, next boot
-moderne-boot doctor           # GRUB version, UEFI / Secure Boot, hidden menu, os-prober, theme files…
+moderne-boot doctor           # GRUB version, UEFI / Secure Boot, hidden menu, os-prober, /boot space, last boot time…
 sudo moderne-boot repair      # apply the theme again if a GRUB update undid part of it
 moderne-boot history          # previous settings, newest first
 sudo moderne-boot rollback    # back to the previous settings (rollback 3: three changes back)
+moderne-boot reboot --firmware   # restart into the UEFI settings
+moderne-boot reboot --cancel     # forget a one-time boot planned with "reboot <entry>"
 ```
 
 ## Share your setup

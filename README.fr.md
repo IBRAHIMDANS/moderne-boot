@@ -1,16 +1,70 @@
-# Moderne — un thème de démarrage moderne pour GRUB, Plymouth et rEFInd
+<p align="center">
+  <img src="src/moderne_boot/icon.svg" alt="Logo de Moderne Boot" width="112" height="112">
+</p>
 
-[English version](README.md)
+<h1 align="center">Moderne Boot</h1>
 
-Un démarrage sombre et épuré : fond dégradé, menu centré dans un panneau translucide, une icône par
-système, une couleur d'accent pour la sélection et le compte à rebours, et un écran Plymouth assorti
-pour que tout le démarrage garde le même style.
+<p align="center">
+  <b>Un thème de démarrage moderne pour GRUB, Plymouth et rEFInd, et l'application pour le régler.</b><br>
+  Prévisualisé avant de toucher à quoi que ce soit, conservé après chaque mise à jour de GRUB, annulable en une commande.
+</p>
 
-![Thème GRUB Moderne](docs/screenshots/default-fr.png)
+<p align="center">
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/releases/latest"><img src="https://img.shields.io/github/v/release/IBRAHIMDANS/moderne-boot?label=version&color=7c5cff" alt="Dernière version"></a>
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/releases"><img src="https://img.shields.io/github/downloads/IBRAHIMDANS/moderne-boot/total?label=t%C3%A9l%C3%A9chargements&color=2f80ed" alt="Téléchargements"></a>
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/actions/workflows/ci.yml"><img src="https://github.com/IBRAHIMDANS/moderne-boot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/test%C3%A9%20sur-GRUB%202.12-27ae60" alt="Testé sur GRUB 2.12">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue.svg" alt="Licence : MIT"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English version</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/default-fr.png" alt="Le menu GRUB Moderne : un panneau translucide sur un dégradé violet sombre, Ubuntu sélectionné" width="820"><br>
+  <sub>Fond dégradé, menu translucide, une icône par système, une couleur d'accent pour la sélection et le compte à rebours.</sub>
+</p>
 
 | Fond personnalisé | Plymouth (déverrouillage du disque) | Variante rEFInd |
 | --- | --- | --- |
 | ![](docs/screenshots/custom-background.png) | ![](docs/screenshots/plymouth.png) | ![](docs/screenshots/refind.png) |
+
+<p align="center">
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-.deb%20%C2%B7%20fichier%20unique-7c5cff?style=for-the-badge&logo=linux&logoColor=white" alt="Télécharger la dernière version"></a>
+</p>
+
+<p align="center">
+  <a href="#installation-grub--plymouth">Installer</a>
+  ·
+  <a href="#styles">Styles</a>
+  ·
+  <a href="#dépannage">Dépannage</a>
+  ·
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/issues/new">Signaler un bug</a>
+</p>
+
+<p align="center">
+  <sub>Si votre écran de démarrage vous plaît davantage, une ⭐ sur GitHub aide d'autres personnes à le trouver.</sub>
+</p>
+
+## Démarrage rapide
+
+```bash
+sudo apt install ./moderne-boot_1.0.0_all.deb   # Debian, Ubuntu, Mint, Pop!_OS…
+moderne-boot install --dry-run                  # voir ce qui changerait, rien n'est modifié
+moderne-boot                                    # choisir un style, puis « Appliquer »
+```
+
+Ou ouvrez **Moderne Boot** depuis le menu des applications. Pas de paquet ? Le binaire en un seul
+fichier de la page Releases s'utilise tel quel : `chmod +x moderne-boot && ./moderne-boot`
+([détails](#installation-grub--plymouth)).
+
+## Sommaire
+
+- [Ce qui le distingue](#ce-qui-le-distingue) · [Fonctionnalités](#fonctionnalités) · [Gestionnaire de configuration](#gestionnaire-de-configuration) · [Styles](#styles)
+- [Installation](#installation-grub--plymouth) · [Garder un menu en bonne santé](#garder-un-menu-en-bonne-santé) · [Partager sa configuration](#partager-sa-configuration) · [Variante rEFInd](#variante-refind)
+- [Dépannage](#dépannage) · [Développement](#développement) · [Notes techniques](#notes-techniques) · [Licence](#licence)
 
 ## Ce qui le distingue
 
@@ -150,6 +204,18 @@ chmod +x moderne-boot
 sudo ./moderne-boot install       # se copie aussi dans /usr/local/bin/moderne-boot
 ```
 
+**Portable, seul le thème est installé** : le même fichier se lance depuis n'importe où, une clé
+USB comprise. `./moderne-boot` et `./moderne-boot gui` ouvrent les gestionnaires directement depuis
+le fichier, et `INSTALL_APP=0` applique le thème sans copier l'outil, l'entrée de menu ni le crochet
+de mise à jour de GRUB (le thème n'est alors pas remis tout seul après une mise à jour de GRUB :
+relancez le fichier).
+
+```bash
+./moderne-boot install --dry-run                 # aperçu, pas besoin d'être root
+sudo ./moderne-boot install INSTALL_APP=0        # seulement le thème, l'outil reste sur la clé
+sudo ./moderne-boot uninstall                    # retour au menu d'origine
+```
+
 **Depuis les sources** :
 
 ```bash
@@ -203,6 +269,7 @@ sudo moderne-boot install ACCENT='#3584e4'                      # n'importe quel
 | `ENTRY_ICONS` | `Titre=icône;…` | Icône d'une entrée : `arch`, `debian`, `fedora`, `windows`, `linux`… |
 | `DEFAULT_ENTRY` | un titre d'entrée, par ex. `Windows` | Toujours démarrer cette entrée par défaut (`moderne-boot entries` liste les titres). Vide : dernier choix ou première entrée |
 | `EDIT_PASSWORD` | `0`, `1` | Demande un mot de passe (utilisateur `admin`) avant de modifier une entrée (`e`) ou d'ouvrir la console (`c`). Le démarrage reste libre. La première fois, fournir le hachage dans `EDIT_PASSWORD_HASH` (issu de `grub-mkpasswd-pbkdf2`) ; les deux gestionnaires s'en chargent |
+| `PROTECT_ENTRIES` | parmi `recovery firmware windows memtest advanced` | Avec `EDIT_PASSWORD=1`, ces entrées demandent aussi le mot de passe (sinon le mode de récupération ouvre un shell root à n'importe qui) |
 | `POWER_ENTRIES` | `1`, `0` | Entrées Redémarrer / Éteindre |
 | `RECOVERY` | `1`, `0` | `0` masque les entrées « recovery mode » |
 | `HIDE_MENU` | `0`, `1` | `1` masque le menu s'il n'y a qu'un système (Échap pour l'afficher) |
@@ -234,10 +301,12 @@ les relais, l'installeur remet lui-même les originaux.
 
 ```bash
 moderne-boot status           # ce qui est installé, réparation auto, synchro du fond, prochain démarrage
-moderne-boot doctor           # version de GRUB, UEFI / Secure Boot, menu masqué, os-prober, fichiers du thème…
+moderne-boot doctor           # version de GRUB, UEFI / Secure Boot, menu masqué, os-prober, place sur /boot, durée du dernier démarrage…
 sudo moderne-boot repair      # réappliquer le thème si une mise à jour de GRUB en a défait une partie
 moderne-boot history          # réglages précédents, du plus récent au plus ancien
 sudo moderne-boot rollback    # revenir aux réglages précédents (rollback 3 : trois changements en arrière)
+moderne-boot reboot --firmware   # redémarrer dans les paramètres UEFI
+moderne-boot reboot --cancel     # annuler un démarrage unique prévu avec « reboot <entrée> »
 ```
 
 ## Partager sa configuration
