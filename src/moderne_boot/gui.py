@@ -2,6 +2,7 @@ import locale
 import os
 import subprocess
 import sys
+from importlib.resources import files
 from pathlib import Path
 
 import gi
@@ -16,7 +17,7 @@ from .app import APP_ID
 from .catalog import translate
 from .installer import list_entries as read_entries
 from .reboot import tool as reboot_tool
-from .resources import data_dir
+from .resources import cache_root, data_dir
 from .system import Error, password_hash, self_command
 
 CONF_FILE = Path(os.environ.get("PREFIX", "") + "/etc/moderne-boot.conf")
@@ -553,12 +554,26 @@ def save_screenshot(window, path):
     GLib.timeout_add(1500, capture)
 
 
+def use_bundled_icon():
+    theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+    if theme.has_icon(APP_ID):
+        return
+    folder = cache_root() / "icons"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{APP_ID}.svg").write_bytes((files(__package__) / "icon.svg").read_bytes())
+    except OSError:
+        return
+    theme.add_search_path(str(folder))
+
+
 def main(args):
     screenshot = args[1] if len(args) == 2 and args[0] == "--screenshot" else None
     app = Adw.Application(application_id=APP_ID)
     Gtk.Window.set_default_icon_name(APP_ID)
 
     def activate(a):
+        use_bundled_icon()
         window = Window(a)
         window.present()
         if screenshot:
