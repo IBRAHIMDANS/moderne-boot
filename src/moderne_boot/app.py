@@ -9,19 +9,6 @@ from .system import remove, target_user, which
 
 PACKAGED = Path("/usr/bin/moderne-boot")
 APP_ID = "io.github.ibrahimdans.ModerneBoot"
-DESKTOP = f"""[Desktop Entry]
-Type=Application
-Name=Moderne Boot
-GenericName=Boot Menu Theme
-Comment=Theme and set up the GRUB boot menu and the Plymouth splash
-Comment[fr]=Personnaliser le menu de démarrage GRUB et l'écran Plymouth
-Exec=moderne-boot gui
-Icon={APP_ID}
-Terminal=false
-Categories=Settings;System;GTK;
-Keywords=grub;boot;bootloader;theme;plymouth;splash;refind;démarrage;
-StartupNotify=true
-"""
 DESKTOP_FILE = f"usr/local/share/applications/{APP_ID}.desktop"
 LEGACY_DESKTOP_FILE = "usr/local/share/applications/moderne-boot.desktop"
 ICON_FILE = f"usr/local/share/icons/hicolor/scalable/apps/{APP_ID}.svg"
@@ -67,10 +54,10 @@ def install(prefix=""):
     elif not source:
         bundle.build(target)
     remove(root(prefix) / LEGACY_DESKTOP_FILE)
-    for name, data in ((DESKTOP_FILE, DESKTOP.encode()), (ICON_FILE, (files(__package__) / "icon.svg").read_bytes())):
+    for name, source in ((DESKTOP_FILE, "app.desktop"), (ICON_FILE, "icon.svg")):
         path = root(prefix) / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        path.write_bytes((files(__package__) / source).read_bytes())
     from .completion import BASH, ZSH
     for name, text in ((BASH_COMPLETION, BASH), (ZSH_COMPLETION, ZSH)):
         path = root(prefix) / name

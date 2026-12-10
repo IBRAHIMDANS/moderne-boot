@@ -27,7 +27,7 @@ in the GRUB menu, imported community themes and a settings manager (terminal and
 %install
 install -Dm755 %{SOURCE0} %{buildroot}%{_bindir}/moderne-boot
 install -Dm644 packaging/moderne-boot.1 %{buildroot}%{_mandir}/man1/moderne-boot.1
-install -Dm644 packaging/%{app_id}.desktop %{buildroot}%{_datadir}/applications/%{app_id}.desktop
+install -Dm644 src/moderne_boot/app.desktop %{buildroot}%{_datadir}/applications/%{app_id}.desktop
 install -Dm644 packaging/%{app_id}.metainfo.xml %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xml
 install -Dm644 src/moderne_boot/icon.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{app_id}.svg
 %{buildroot}%{_bindir}/moderne-boot completion bash | install -Dm644 /dev/stdin %{buildroot}%{_datadir}/bash-completion/completions/moderne-boot

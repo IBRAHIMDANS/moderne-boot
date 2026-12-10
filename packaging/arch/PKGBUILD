@@ -24,7 +24,7 @@ package() {
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 packaging/moderne-boot.1 "$pkgdir/usr/share/man/man1/moderne-boot.1"
   local app=io.github.ibrahimdans.ModerneBoot
-  install -Dm644 packaging/$app.desktop "$pkgdir/usr/share/applications/$app.desktop"
+  install -Dm644 src/moderne_boot/app.desktop "$pkgdir/usr/share/applications/$app.desktop"
   install -Dm644 packaging/$app.metainfo.xml "$pkgdir/usr/share/metainfo/$app.metainfo.xml"
   install -Dm644 src/moderne_boot/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$app.svg"
   "$pkgdir/usr/bin/moderne-boot" completion bash | install -Dm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/moderne-boot"

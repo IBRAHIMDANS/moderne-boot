@@ -15,7 +15,7 @@ install -m 644 "$SRC/LICENSE" "$ROOT/usr/share/doc/moderne-boot/copyright"
 install -m 644 "$SRC/README.md" "$ROOT/usr/share/doc/moderne-boot/"
 cp -r "$SRC/licenses" "$ROOT/usr/share/doc/moderne-boot/fonts"
 APP_ID=io.github.ibrahimdans.ModerneBoot
-install -Dm644 "$SRC/packaging/$APP_ID.desktop" "$ROOT/usr/share/applications/$APP_ID.desktop"
+install -Dm644 "$SRC/src/moderne_boot/app.desktop" "$ROOT/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$SRC/packaging/$APP_ID.metainfo.xml" "$ROOT/usr/share/metainfo/$APP_ID.metainfo.xml"
 install -Dm644 "$SRC/src/moderne_boot/icon.svg" "$ROOT/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 for size in 128 256; do
