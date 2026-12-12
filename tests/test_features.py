@@ -209,6 +209,36 @@ class PresetTest(unittest.TestCase):
             preset.decode("hello")
 
 
+class PresetSafetyTest(unittest.TestCase):
+    def code(self, values):
+        import base64, json, zlib
+        return "mb1:" + base64.urlsafe_b64encode(zlib.compress(json.dumps(values).encode())).decode()
+
+    def test_paths_and_private_values_are_dropped(self):
+        values = preset.decode(self.code({"BACKGROUND": "/root", "DEFAULT_ENTRY": "x", "STYLE": "light", "EVIL": "1"}))
+        self.assertEqual(values, {"STYLE": "light"})
+
+    def test_not_an_object(self):
+        with self.assertRaises(Error):
+            preset.decode(self.code(["STYLE"]))
+
+
+class WallpaperCopyTest(unittest.TestCase):
+    def test_only_images_are_copied(self):
+        import getpass
+        from moderne_boot import desktop
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["XDG_CACHE_HOME"] = tmp
+            text = Path(tmp) / "notes.jpg"
+            text.write_text("root:x:0:0")
+            self.assertEqual(desktop.copy_as_user(getpass.getuser(), str(text)), "")
+            image = Path(tmp) / "a.png"
+            image.write_bytes(b"\x89PNG\r\n" + bytes(32))
+            copy = desktop.copy_as_user(getpass.getuser(), str(image))
+            self.assertTrue(copy.endswith("wallpaper.png"))
+            self.assertEqual(Path(copy).read_bytes(), image.read_bytes())
+
+
 class BackgroundFolderTest(unittest.TestCase):
     def test_rotation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -239,6 +269,16 @@ class ValidationTest(Sandbox):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("/usr/local/bin", result.stdout)
         self.assertNotIn("package manager hook", result.stdout)
+
+    def test_values_written_as_root_are_checked(self):
+        for pair in ("FONT=../../../etc", "GFXMODE=1920x1080;id", "TITLE=a\"b", "THEME_LANG=xx", "SEAMLESS=yes"):
+            result = cli(self.root, "install", pair)
+            self.assertEqual(result.returncode, 1, pair)
+
+    def test_default_entry_cannot_run_commands(self):
+        cli(self.root, "install", "DEFAULT_ENTRY=Win$(touch /tmp/x)`id`'")
+        text = (Path(self.root) / "etc/default/grub").read_text()
+        self.assertIn("GRUB_DEFAULT='Win(touch /tmp/x)id'", text)
 
     def test_unknown_style_lists_choices(self):
         result = cli(self.root, "install", "STYLE=nope")

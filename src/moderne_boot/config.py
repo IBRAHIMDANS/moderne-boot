@@ -109,8 +109,19 @@ def validate(settings, data_dir, prefix=""):
         errors.append("PANEL must be left, center or right")
     if settings["COUNTDOWN"] not in ("bar", "ring"):
         errors.append("COUNTDOWN must be bar or ring")
-    if not (data_dir / "grub" / "fonts" / settings["FONT"]).is_dir():
+    if not re.fullmatch(r"[a-z0-9-]+", settings["FONT"]) or not (data_dir / "grub" / "fonts" / settings["FONT"]).is_dir():
         errors.append(f"unknown FONT '{settings['FONT']}' (inter, noto, dejavu)")
+    if settings["THEME_LANG"] not in ("auto", "en", "fr", "es", "de", "it", "pt"):
+        errors.append("THEME_LANG must be auto, en, fr, es, de, it or pt")
+    if not re.fullmatch(r"auto|[0-9]+x[0-9]+(x[0-9]+)?(,[0-9]+x[0-9]+(x[0-9]+)?)*(,auto)?", settings["GFXMODE"]):
+        errors.append("GFXMODE must look like 1920x1080 or auto")
+    if any(c in settings["TITLE"] for c in '"\\\n'):
+        errors.append("TITLE cannot contain double quotes or backslashes")
+    if settings["REMEMBER"] not in ("auto", "0", "1"):
+        errors.append("REMEMBER must be auto, 0 or 1")
+    for key in TOGGLES + ["EDIT_PASSWORD"]:
+        if settings[key] not in ("0", "1"):
+            errors.append(f"{key} must be 0 or 1")
     accent = settings["ACCENT"]
     if accent.startswith("#") and not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
         errors.append("ACCENT color must look like #3584e4")

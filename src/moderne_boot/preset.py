@@ -34,7 +34,12 @@ def decode(code):
         values = json.loads(zlib.decompress(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))))
     except (ValueError, zlib.error) as error:
         raise Error(f"damaged code: {error}") from None
-    return {key: str(value) for key, value in values.items() if key in config.DEFAULTS and key not in PRIVATE}
+    if not isinstance(values, dict):
+        raise Error("damaged code")
+    values = {key: str(value) for key, value in values.items() if key in config.DEFAULTS and key not in PRIVATE}
+    if values.get("BACKGROUND", "desktop") != "desktop":
+        del values["BACKGROUND"]
+    return values
 
 
 def export(prefix=""):

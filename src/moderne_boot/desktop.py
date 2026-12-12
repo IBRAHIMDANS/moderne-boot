@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from .i18n import shell_value
+from .resources import cache_root
 from .system import as_user, home_of, target_user, which
 
 DISTRO_ACCENTS = {
@@ -46,7 +47,29 @@ def wallpaper():
     if path.endswith(".xml") and Path(path).is_file():
         match = re.search(r"<file>([^<]*)</file>", Path(path).read_text(errors="replace"))
         path = match.group(1) if match else ""
-    return path if path and Path(path).is_file() else ""
+    if not path.startswith("/"):
+        return ""
+    return copy_as_user(user, path)
+
+
+IMAGE_TYPES = {b"\x89PNG": ".png", b"\xff\xd8\xff": ".jpg", b"RIFF": ".webp"}
+
+
+def copy_as_user(user, path):
+    try:
+        data = subprocess.run(as_user(user, ["cat", "--", path]), capture_output=True, timeout=30).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    suffix = next((ext for magic, ext in IMAGE_TYPES.items() if data.startswith(magic)), "")
+    if not suffix or len(data) > 64 * 2**20:
+        return ""
+    folder = cache_root()
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("wallpaper.*"):
+        old.unlink()
+    target = folder / f"wallpaper{suffix}"
+    target.write_bytes(data)
+    return str(target)
 
 
 def distro_accent(prefix=""):

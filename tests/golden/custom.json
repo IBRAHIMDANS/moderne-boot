@@ -2405,7 +2405,7 @@
  ],
  "etc/default/grub": [
   "0o600",
-  "63baf8aea8853fa5646d76a15928173a9281fbe8cac229c18cea13a3fd6afae9"
+  "debfccd94777804a981933a1a1fbfd8b66ecf2844ad417c66e0479f24996ea81"
  ],
  "etc/default/grub.bak-before-moderne": [
   "0o600",

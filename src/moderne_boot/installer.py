@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import shutil
@@ -131,10 +132,10 @@ class Installer:
         if not theme.background_file:
             return ""
         try:
-            mtime = str(int(Path(theme.background_file).stat().st_mtime))
+            digest = hashlib.sha256(Path(theme.background_file).read_bytes()).hexdigest()[:16]
         except OSError:
-            mtime = ""
-        return f"{target_user()}|{theme.background_file}|{mtime}|{theme.accent}"
+            digest = ""
+        return f"{target_user()}|{theme.background_file}|{digest}|{theme.accent}"
 
     def setup_other_systems(self):
         cfg, s = self.layout.cfg, self.settings
@@ -189,7 +190,7 @@ class Installer:
                 s["REMEMBER"] = "0"
                 self.say("/boot is on Btrfs/ZFS/LVM/RAID/LUKS: GRUB cannot remember the last choice, option disabled.")
         if s["DEFAULT_ENTRY"]:
-            set_option(cfg, "GRUB_DEFAULT", '"' + s["DEFAULT_ENTRY"].replace('"', "") + '"')
+            set_option(cfg, "GRUB_DEFAULT", "'" + re.sub(r"['\"\\$`]", "", s["DEFAULT_ENTRY"]) + "'")
             comment_option(cfg, "GRUB_SAVEDEFAULT")
         elif s["REMEMBER"] == "1":
             set_option(cfg, "GRUB_DEFAULT", "saved")
