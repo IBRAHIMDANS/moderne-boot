@@ -61,6 +61,11 @@
   </branding>
   <screenshots>
     <screenshot type="default">
+      <caption>Pick a style, a color and the menu options, with a live preview</caption>
+      <caption xml:lang="fr">Choisir un style, une couleur et les options du menu, avec un aperçu en direct</caption>
+      <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/gui-window.png</image>
+    </screenshot>
+    <screenshot>
       <caption>The boot menu with the default style</caption>
       <caption xml:lang="fr">Le menu de démarrage avec le style par défaut</caption>
       <image>https://raw.githubusercontent.com/IBRAHIMDANS/moderne-boot/main/docs/screenshots/default.png</image>

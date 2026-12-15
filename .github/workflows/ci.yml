@@ -13,8 +13,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: sudo apt-get update && sudo apt-get install -y grub-common imagemagick fonts-noto-core fonts-dejavu-core fonts-jetbrains-mono
+      - run: sudo apt-get update && sudo apt-get install -y grub-common imagemagick fonts-noto-core fonts-dejavu-core fonts-jetbrains-mono appstream desktop-file-utils
       - run: pip install Pillow==12.1.1
+      - run: appstreamcli validate --no-net packaging/io.github.ibrahimdans.ModerneBoot.metainfo.xml
+      - run: desktop-file-validate src/moderne_boot/app.desktop
       - run: make test
       - run: make bin deb
       - uses: actions/upload-artifact@v4
