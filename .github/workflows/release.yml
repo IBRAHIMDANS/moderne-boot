@@ -19,9 +19,25 @@ jobs:
       - run: pip install Pillow==12.1.1
       - run: make test
       - run: make bin deb tarball
+      - name: Release notes
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '/^## / { on = index($0, "## " v " ") == 1; next } on' CHANGELOG.md > dist/notes.md
+          test -s dist/notes.md
+      - name: PKGBUILD with checksums
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          bin=$(sha256sum dist/moderne-boot | cut -d" " -f1)
+          tar=$(sha256sum "dist/moderne-boot-$version.tar.gz" | cut -d" " -f1)
+          grep -qx "pkgver=$version" packaging/arch/PKGBUILD
+          sed "s/^sha256sums=.*/sha256sums=('$bin' '$tar')/" packaging/arch/PKGBUILD > dist/PKGBUILD
+          (cd dist && sha256sum moderne-boot *.deb *.tar.gz > SHA256SUMS)
       - uses: softprops/action-gh-release@v2
         with:
+          body_path: dist/notes.md
           files: |
             dist/moderne-boot
             dist/*.deb
             dist/*.tar.gz
+            dist/PKGBUILD
+            dist/SHA256SUMS

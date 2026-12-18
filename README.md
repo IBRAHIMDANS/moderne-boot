@@ -41,7 +41,9 @@
   ·
   <a href="#troubleshooting">Troubleshooting</a>
   ·
-  <a href="https://github.com/IBRAHIMDANS/moderne-boot/issues/new">Report a bug</a>
+  <a href="CHANGELOG.md">Changelog</a>
+  ·
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/issues/new/choose">Report a bug</a>
 </p>
 
 <p align="center">
@@ -118,6 +120,10 @@ needed:
 - **Moderne Boot** (applications menu, or `moderne-boot gui`): GTK 4 / libadwaita window with a
   style preview and an « Exact preview » button that captures the real menu with the current
   settings. « Apply » asks for the administrator password.
+
+<p align="center">
+  <img src="docs/screenshots/gui-window.png" alt="The Moderne Boot window: a live preview of the boot menu on the left, style, color, font and menu options on the right" width="760">
+</p>
 
 - **`moderne-boot test`** (« Test » in both managers): builds the theme with the chosen settings
   and opens the real GRUB menu, with this computer's entries, in a QEMU window. Nothing is changed

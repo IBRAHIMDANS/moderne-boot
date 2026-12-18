@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got. A photo of the screen helps.
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: Ubuntu 24.04, Fedora 41, Arch…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: moderne-boot version
+      placeholder: 1.0.0 (.deb, binary or from source)
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: Style and main settings
+      placeholder: STYLE=sidebar ACCENT=bleu COUNTDOWN=ring
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `moderne-boot doctor`
+      description: It also shows the GRUB version and the boot mode (UEFI or BIOS).
+      render: text
+    validations:
+      required: true

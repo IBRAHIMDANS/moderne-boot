@@ -41,7 +41,9 @@
   ·
   <a href="#dépannage">Dépannage</a>
   ·
-  <a href="https://github.com/IBRAHIMDANS/moderne-boot/issues/new">Signaler un bug</a>
+  <a href="CHANGELOG.md">Nouveautés</a>
+  ·
+  <a href="https://github.com/IBRAHIMDANS/moderne-boot/issues/new/choose">Signaler un bug</a>
 </p>
 
 <p align="center">
@@ -123,6 +125,10 @@ n'est plus nécessaire :
 - **Moderne Boot** (menu des applications, ou `moderne-boot gui`) : fenêtre GTK 4 / libadwaita avec
   aperçu du style et un bouton « Aperçu exact » qui capture le vrai menu avec les réglages en cours.
   « Appliquer » demande le mot de passe administrateur.
+
+<p align="center">
+  <img src="docs/screenshots/gui-window.png" alt="La fenêtre Moderne Boot : aperçu du menu de démarrage à gauche, style, couleur, police et options du menu à droite" width="760">
+</p>
 
 - **`moderne-boot test`** (« Tester » dans les deux gestionnaires) : génère le thème avec les
   réglages choisis et ouvre le vrai menu GRUB, avec les entrées de ce PC, dans une fenêtre QEMU.

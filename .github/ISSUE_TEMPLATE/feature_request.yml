@@ -1,0 +1,16 @@
+name: Feature request
+description: An idea for the boot menu or the settings manager
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do
+      description: The need first, then the solution you have in mind if any.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Distribution, GRUB or rEFInd, screenshots of a theme you like…
