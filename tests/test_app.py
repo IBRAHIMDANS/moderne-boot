@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import snapshot
 
@@ -18,6 +19,11 @@ class AppTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
+        # install() does nothing when the .deb/.rpm copy exists in /usr/bin: test the
+        # archive install whatever is installed on the machine running the tests.
+        patcher = mock.patch.object(app, "packaged", return_value=False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_desktop_entry_is_the_packaged_one(self):
         legacy = self.root / app.LEGACY_DESKTOP_FILE
