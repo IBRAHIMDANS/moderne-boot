@@ -141,8 +141,8 @@ class Grub:
             if custom.is_file():
                 shutil.copy(custom, target / "custom-background.png")
             else:
-                from .images import darken
-                darken(theme.background_file, target / "custom-background.png", theme.blur)
+                from .images import darken_untrusted
+                darken_untrusted(theme.background_file, target / "custom-background.png", theme.blur)
                 shutil.copy(target / "custom-background.png", custom)
             if style == "moderne":
                 copy_pngs(self.data / "dense" / f"{scale}x", target)

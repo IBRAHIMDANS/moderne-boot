@@ -135,6 +135,9 @@ def run(command, args):
     elif command == "refind":
         from .refind import main as refind
         return refind(args)
+    elif command == "image-worker":
+        from .images import worker
+        worker(args)
     elif command == "remove-archive-copy":
         from .app import remove_archive_copy
         if remove_archive_copy(prefix()):

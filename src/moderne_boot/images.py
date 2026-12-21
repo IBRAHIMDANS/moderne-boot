@@ -1,8 +1,12 @@
 import colorsys
+import os
 import shutil
 import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
-from .system import Error, warn, which
+from .system import Error, as_user, self_command, target_user, warn, which
 
 
 def has_pillow():
@@ -66,3 +70,46 @@ def dominant_color(path):
                               "#%[hex:p{0,0}]", "info:"], capture_output=True, text=True).stdout
         return out[:7]
     return ""
+
+
+# The background is a file the user chose, or the desktop wallpaper picked up at each
+# shutdown by the sync service: never decode it as root, where a flaw in a PNG, JPEG or
+# WebP decoder would run with full rights. A process of the desktop user decodes it from
+# stdin and returns the result on stdout, so it needs no access to /boot.
+def in_user_process(data, *action):
+    user = target_user() if os.geteuid() == 0 else ""
+    if not user:
+        return None
+    result = subprocess.run(as_user(user, [*self_command(), "image-worker", *action]), input=data,
+                            capture_output=True, timeout=120)
+    if result.returncode != 0:
+        raise Error(f"reading the background image failed: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout
+
+
+def darken_untrusted(src, dst, blur=False):
+    out = in_user_process(Path(src).read_bytes(), "darken", "1" if blur else "0")
+    if out is None:
+        darken(src, dst, blur)
+    else:
+        Path(dst).write_bytes(out)
+
+
+def dominant_color_untrusted(path):
+    out = in_user_process(Path(path).read_bytes(), "dominant")
+    return dominant_color(path) if out is None else out.decode(errors="replace").strip()[:7]
+
+
+def worker(args):
+    """moderne-boot image-worker darken 0|1 | dominant: image on stdin, result on stdout."""
+    data = sys.stdin.buffer.read()
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp) / "in", Path(tmp) / "out.png"
+        src.write_bytes(data)
+        if args[:1] == ["darken"]:
+            darken(src, dst, args[1:2] == ["1"])
+            sys.stdout.buffer.write(dst.read_bytes())
+        elif args[:1] == ["dominant"]:
+            sys.stdout.write(dominant_color(src))
+        else:
+            raise Error("usage: moderne-boot image-worker darken 0|1 | dominant")

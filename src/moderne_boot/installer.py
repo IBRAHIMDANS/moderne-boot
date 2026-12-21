@@ -95,7 +95,7 @@ class Installer:
             accent = desktop.distro_accent(self.prefix)
         elif accent == "wallpaper":
             if theme.background_file:
-                accent = images.dominant_color(theme.background_file)
+                accent = images.dominant_color_untrusted(theme.background_file)
             if not accent.startswith("#"):
                 accent = desktop.distro_accent(self.prefix)
         theme.accent_hex = ""
