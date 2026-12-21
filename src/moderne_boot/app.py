@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 from importlib.resources import files
@@ -17,6 +18,8 @@ APT_HOOK = "etc/apt/apt.conf.d/99moderne-boot"
 PACMAN_HOOK = "etc/pacman.d/hooks/moderne-boot.hook"
 BASH_COMPLETION = "usr/local/share/bash-completion/completions/moderne-boot"
 ZSH_COMPLETION = "usr/local/share/zsh/site-functions/_moderne-boot"
+SYNC_UNIT = "etc/systemd/system/moderne-boot-sync.service"
+ARCHIVE_BIN = "usr/local/bin/moderne-boot"
 
 
 def root(prefix):
@@ -37,6 +40,46 @@ def remove_legacy(prefix):
     old = root(prefix) / "usr/local/share/moderne-boot"
     if (old / "install.sh").is_file():
         shutil.rmtree(old)
+
+
+def is_archive_copy(path):
+    """True for moderne-boot installed from the release archive, never for another program."""
+    if path.is_symlink():
+        return "/moderne-boot/" in os.readlink(path)
+    try:
+        return b"moderne_boot/cli.py" in path.read_bytes()
+    except OSError:
+        return False
+
+
+def remove_archive_copy(prefix=""):
+    """Run by the .deb, .rpm and Arch packages after install.
+
+    An earlier install from the release archive leaves moderne-boot in /usr/local/bin,
+    which comes first in PATH and hides the packaged one (its menu entry then starts the
+    old copy). Remove that copy and its duplicate menu entry, icon and completions, and
+    point the hooks it wrote at the packaged binary. The boot theme is left as it is."""
+    base = root(prefix)
+    found = False
+    binary_copy = base / ARCHIVE_BIN
+    if (binary_copy.is_symlink() or binary_copy.is_file()) and is_archive_copy(binary_copy):
+        binary_copy.unlink()
+        found = True
+    if (base / "usr/local/share/moderne-boot/install.sh").is_file():
+        found = True
+    remove_legacy(prefix)
+    duplicates = [base / name for name in (DESKTOP_FILE, LEGACY_DESKTOP_FILE, ICON_FILE, BASH_COMPLETION, ZSH_COMPLETION)]
+    found = found or any(path.exists() for path in duplicates)
+    remove(*duplicates)
+    unit_changed = False
+    for name in (APT_HOOK, PACMAN_HOOK, SYNC_UNIT):
+        path = base / name
+        if path.is_file() and f"/{ARCHIVE_BIN}" in (text := path.read_text()):
+            path.write_text(text.replace(f"/{ARCHIVE_BIN}", str(PACKAGED)))
+            unit_changed = unit_changed or name == SYNC_UNIT
+    if unit_changed and not prefix:
+        systemctl("daemon-reload")
+    return found
 
 
 def install(prefix=""):

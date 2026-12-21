@@ -35,9 +35,12 @@ install -Dm644 src/moderne_boot/icon.svg %{buildroot}%{_datadir}/icons/hicolor/s
 %{buildroot}%{_bindir}/moderne-boot completion bash | install -Dm644 /dev/stdin %{buildroot}%{_datadir}/bash-completion/completions/moderne-boot
 %{buildroot}%{_bindir}/moderne-boot completion zsh | install -Dm644 /dev/stdin %{buildroot}%{_datadir}/zsh/site-functions/_moderne-boot
 
+%post
+%{_bindir}/moderne-boot remove-archive-copy || :
+
 %preun
 if [ "$1" = 0 ] && [ -f /etc/moderne-boot.conf ]; then
-  moderne-boot uninstall || :
+  %{_bindir}/moderne-boot uninstall || :
 fi
 
 %files

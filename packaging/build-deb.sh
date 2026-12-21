@@ -56,6 +56,7 @@ CONTROL
 cat > "$ROOT/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh
 set -e
+/usr/bin/moderne-boot remove-archive-copy || true
 echo "moderne-boot installed: preview with 'moderne-boot install --dry-run', then run 'moderne-boot' or open 'Moderne Boot'."
 POSTINST
 cat > "$ROOT/DEBIAN/prerm" <<'PRERM'
@@ -63,7 +64,7 @@ cat > "$ROOT/DEBIAN/prerm" <<'PRERM'
 set -e
 if [ "$1" = remove ] && [ -f /etc/moderne-boot.conf ]; then
   echo "Removing the Moderne theme and restoring the original GRUB menu..."
-  moderne-boot uninstall || echo "moderne-boot: uninstall failed, restore /etc/default/grub by hand." >&2
+  /usr/bin/moderne-boot uninstall || echo "moderne-boot: uninstall failed, restore /etc/default/grub by hand." >&2
 fi
 PRERM
 chmod 755 "$ROOT/DEBIAN/postinst" "$ROOT/DEBIAN/prerm"

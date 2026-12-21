@@ -1,0 +1,7 @@
+post_install() {
+  /usr/bin/moderne-boot remove-archive-copy || true
+}
+
+post_upgrade() {
+  post_install
+}

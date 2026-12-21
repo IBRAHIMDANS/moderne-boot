@@ -135,6 +135,10 @@ def run(command, args):
     elif command == "refind":
         from .refind import main as refind
         return refind(args)
+    elif command == "remove-archive-copy":
+        from .app import remove_archive_copy
+        if remove_archive_copy(prefix()):
+            print("moderne-boot: removed the copy installed from the archive in /usr/local (boot theme kept).")
     elif command == "gui":
         from .gui import main as gui
         return gui(args)

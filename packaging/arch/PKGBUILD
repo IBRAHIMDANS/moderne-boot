@@ -17,6 +17,7 @@ optdepends=('python-gobject: settings window'
 source=("$url/releases/download/v$pkgver/moderne-boot"
         "$url/releases/download/v$pkgver/moderne-boot-$pkgver.tar.gz")
 sha256sums=('SKIP' 'SKIP')
+install=moderne-boot.install
 
 package() {
   install -Dm755 moderne-boot "$pkgdir/usr/bin/moderne-boot"
