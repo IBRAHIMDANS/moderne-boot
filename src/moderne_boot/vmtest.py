@@ -16,7 +16,8 @@ from .system import Error, as_root, which
 
 OVMF = ["/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd", "/usr/share/ovmf/OVMF.fd",
         "/usr/share/edk2/ovmf/OVMF_CODE.fd", "/usr/share/edk2/x64/OVMF_CODE.4m.fd",
-        "/usr/share/edk2-ovmf/x64/OVMF_CODE.fd"]
+        "/usr/share/edk2-ovmf/x64/OVMF_CODE.fd", "/usr/share/qemu/ovmf-x86_64-4m.bin"]
+GRUB_EFI = ["/usr/lib/grub/x86_64-efi", "/usr/lib/grub2/x86_64-efi", "/usr/share/grub2/x86_64-efi"]
 SAMPLE = ["menuentry 'Ubuntu' --class ubuntu --class gnu-linux --class os { true }",
           "submenu 'Advanced options for Ubuntu' { menuentry '…' { true } }",
           "menuentry 'Windows' --class windows --class os { true }"]
@@ -28,7 +29,8 @@ ID_OPTION = re.compile(r"\$menuentry_id_option '[^']*'")
 
 PACKAGES = {
     "apt-get": ["qemu-system-x86", "ovmf", "xorriso", "mtools", "grub-efi-amd64-bin", "grub-common"],
-    "dnf": ["qemu-system-x86", "edk2-ovmf", "xorriso", "mtools", "grub2-efi-x64-modules", "grub2-tools-extra"],
+    "dnf": ["qemu-system-x86", "edk2-ovmf", "xorriso", "mtools", "grub2-efi-x64-modules", "grub2-tools",
+            "grub2-tools-extra"],
     "pacman": ["qemu-system-x86", "edk2-ovmf", "libisoburn", "mtools", "grub"],
     "zypper": ["qemu-x86", "qemu-ovmf-x86_64", "xorriso", "mtools", "grub2-x86_64-efi"],
 }
@@ -43,7 +45,7 @@ INSTALL = {
 def find_tools():
     return {
         "mkrescue": which("grub-mkrescue") or which("grub2-mkrescue"),
-        "lib": next((d for d in ("/usr/lib/grub/x86_64-efi", "/usr/lib/grub2/x86_64-efi") if Path(d).is_dir()), None),
+        "lib": next((d for d in GRUB_EFI if Path(d).is_dir()), None),
         "ovmf": next((f for f in OVMF if Path(f).is_file()), None),
     }
 
