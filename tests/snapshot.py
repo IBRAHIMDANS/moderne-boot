@@ -43,6 +43,25 @@ def pixels(path):
         return f"{img.size}:{hashlib.sha256(img.tobytes()).hexdigest()}"
 
 
+def pf2(path):
+    # The PF2 header (name, size, metrics) and the list of characters, without the
+    # glyph bitmaps: those come from FreeType through grub-mkfont and change with its
+    # version (GRUB 2.12 and 2.14 differ by a few bytes on large sizes), which also
+    # moves the bitmap offsets stored in the character index.
+    data = path.read_bytes()
+    digest, i = hashlib.sha256(), 0
+    while i + 8 <= len(data):
+        name, length = data[i:i + 4], int.from_bytes(data[i + 4:i + 8], "big")
+        if name == b"DATA":
+            break
+        body = data[i + 8:i + 8 + length]
+        if name == b"CHIX":  # 9-byte entries: code point (4), flags (1), offset (4)
+            body = b"".join(body[j:j + 5] for j in range(0, len(body), 9))
+        digest.update(name + body)
+        i += 8 + length
+    return f"pf2:{digest.hexdigest()}"
+
+
 def manifest(root):
     result = {}
     for path in sorted(root.rglob("*")):
@@ -52,6 +71,8 @@ def manifest(root):
             result[rel] = [mode, "dir"]
         elif path.suffix == ".png":
             result[rel] = [mode, pixels(path)]
+        elif path.suffix == ".pf2":
+            result[rel] = [mode, pf2(path)]
         else:
             data = path.read_bytes()
             try:
