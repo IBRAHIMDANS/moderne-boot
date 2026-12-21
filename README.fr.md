@@ -132,7 +132,9 @@ n'est plus nécessaire :
 
 - **`moderne-boot test`** (« Tester » dans les deux gestionnaires) : génère le thème avec les
   réglages choisis et ouvre le vrai menu GRUB, avec les entrées de ce PC, dans une fenêtre QEMU.
-  Rien n'est modifié sur le système. Nécessite `qemu-system-x86 ovmf xorriso mtools grub-efi-amd64-bin`.
+  Rien n'est modifié sur le système. Il faut QEMU, OVMF, xorriso, mtools et les modules EFI de GRUB :
+  s'il en manque, les deux gestionnaires les listent et proposent de les installer (ou lancez
+  `sudo moderne-boot test --install-deps`).
 
 Les réglages s'exportent dans un fichier et s'importent sur un autre PC.
 

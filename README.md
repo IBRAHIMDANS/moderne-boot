@@ -127,7 +127,8 @@ needed:
 
 - **`moderne-boot test`** (« Test » in both managers): builds the theme with the chosen settings
   and opens the real GRUB menu, with this computer's entries, in a QEMU window. Nothing is changed
-  on the system. Needs `qemu-system-x86 ovmf xorriso mtools grub-efi-amd64-bin`.
+  on the system. It needs QEMU, OVMF, xorriso, mtools and the GRUB EFI modules: when some are
+  missing, both managers list them and offer to install them (or run `sudo moderne-boot test --install-deps`).
 
 Settings can be exported to a file and imported on another computer.
 

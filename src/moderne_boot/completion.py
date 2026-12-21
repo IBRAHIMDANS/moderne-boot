@@ -15,7 +15,7 @@ BASH = """_moderne_boot() {
     theme) COMPREPLY=($(compgen -W "list add remove" -- "$cur")) ;;
     preset) COMPREPLY=($(compgen -W "export import" -- "$cur")) ;;
     refind) COMPREPLY=($(compgen -W "--uninstall --accent --scale --timeout" -- "$cur")) ;;
-    test) COMPREPLY=($(compgen -W "--screenshot" -- "$cur")) ;;
+    test) COMPREPLY=($(compgen -W "--screenshot --install-deps" -- "$cur")) ;;
     completion) COMPREPLY=($(compgen -W "bash zsh" -- "$cur")) ;;
     reboot) COMPREPLY=($(compgen -W "--firmware --cancel" -- "$cur")) ;;
   esac

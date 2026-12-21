@@ -19,6 +19,7 @@ USAGE = """moderne-boot [command]
   theme list|add|remove        import any GRUB theme as an extra style
   preset export|import CODE    share your settings as a short code
   test [--screenshot F]        open the real menu in a virtual machine
+  test --install-deps          install what the test needs (qemu, OVMF, xorriso…)
   entries                      list the boot menu entries
   reboot <entry>               boot <entry> once, then the usual default
   reboot --firmware|--cancel   open the UEFI settings at next boot / cancel a one-time boot

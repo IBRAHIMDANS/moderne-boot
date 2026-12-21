@@ -12,7 +12,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from . import config, desktop, preset, state
+from . import config, desktop, preset, state, vmtest
 from .app import APP_ID
 from .catalog import translate
 from .installer import list_entries as read_entries
@@ -305,6 +305,9 @@ class Window(Adw.ApplicationWindow):
         self.rows["password"].set_visible(row.get_active())
 
     def on_exact_preview(self, _):
+        self.with_test_tools(self.exact_button, self.exact_preview)
+
+    def exact_preview(self):
         CACHE.mkdir(parents=True, exist_ok=True)
         shot = CACHE / "exact-preview.png"
         self.exact_button.set_sensitive(False)
@@ -463,10 +466,11 @@ class Window(Adw.ApplicationWindow):
         env = [f"{key}={value}" for key, value in self.conf.items()]
         return env + ([f"EDIT_PASSWORD_HASH={self.password_hash}"] if self.password_hash else [])
 
-    def run(self, argv, success, failure, busy_button):
+    def run(self, argv, success, failure, busy_button, then=None):
         busy_button.set_sensitive(False)
         self.spinner.start()
-        proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE
+                                  | Gio.SubprocessFlags.STDERR_MERGE)
 
         def finished(p, result):
             _, out, _ = p.communicate_utf8_finish(result)
@@ -475,6 +479,8 @@ class Window(Adw.ApplicationWindow):
             if p.get_successful():
                 if success:
                     self.toasts.add_toast(Adw.Toast(title=success, timeout=5))
+                if then:
+                    then()
             else:
                 self.show_log(failure, out or "")
         proc.communicate_utf8_async(None, None, finished)
@@ -499,8 +505,36 @@ class Window(Adw.ApplicationWindow):
                  t("L'application a échoué", "Applying failed"), self.apply_button)
 
     def on_test(self, _):
-        self.run(["env", *self.settings_env(), *self_command(), "test"], None,
-                 t("Le test n'a pas pu démarrer", "The test could not start"), self.test_button)
+        self.with_test_tools(self.test_button, lambda: self.run(
+            ["env", *self.settings_env(), *self_command(), "test"], None,
+            t("Le test n'a pas pu démarrer", "The test could not start"), self.test_button))
+
+    def with_test_tools(self, button, then):
+        needed = vmtest.missing()
+        if not needed:
+            then()
+            return
+        can_install = vmtest.install_command() is not None
+        body = t("Le test dans une machine virtuelle a besoin de :", "The virtual machine test needs:") + "\n" + ", ".join(needed)
+        if can_install:
+            body += "\n\n" + t("Les installer maintenant ? Le mot de passe administrateur sera demandé.",
+                                 "Install them now? The administrator password will be asked.")
+        else:
+            body += "\n\n" + t("Installez-les avec le gestionnaire de paquets de votre système.",
+                                 "Install them with your system's package manager.")
+        dialog = Adw.AlertDialog(heading=t("Outils de test manquants", "Missing test tools"), body=body)
+        dialog.add_response("cancel", t("Annuler", "Cancel"))
+        if can_install:
+            dialog.add_response("install", t("Installer", "Install"))
+            dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
+            dialog.set_default_response("install")
+
+        def chosen(d, result):
+            if d.choose_finish(result) == "install":
+                self.run(["pkexec", *self_command(), "test", "--install-deps"],
+                         t("Outils de test installés.", "Test tools installed."),
+                         t("L'installation des outils a échoué", "Installing the tools failed"), button, then)
+        dialog.choose(self, None, chosen)
 
     def on_export(self, *_):
         dialog = Gtk.FileDialog(title=t("Exporter les réglages", "Export settings"), initial_name="moderne-boot.conf")

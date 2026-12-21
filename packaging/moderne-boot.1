@@ -51,6 +51,10 @@ Share settings as a short code starting with mb1: (paths, passwords and entry na
 .TP
 .BR test " [" \-\-screenshot " \fIfile\fR]"
 Open the real menu, with this computer's entries, in a virtual machine.
+When the tools it needs are missing, it lists them and, in a terminal, offers to install them.
+.TP
+.BR test " " \-\-install\-deps
+Install the tools the test needs with the system package manager (apt, dnf, pacman or zypper).
 .TP
 .B entries
 List the boot menu entries.

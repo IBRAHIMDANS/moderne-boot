@@ -6,12 +6,13 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 from . import config, entries
 from .i18n import texts
-from .system import Error, which
+from .system import Error, as_root, which
 
 OVMF = ["/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd", "/usr/share/ovmf/OVMF.fd",
         "/usr/share/edk2/ovmf/OVMF_CODE.fd", "/usr/share/edk2/x64/OVMF_CODE.4m.fd",
@@ -25,20 +26,72 @@ SKIP = re.compile(r"^### BEGIN .*moderne_(style|styles|power) ###")
 ID_OPTION = re.compile(r"\$menuentry_id_option '[^']*'")
 
 
-def requirements():
-    tools = {
+PACKAGES = {
+    "apt-get": ["qemu-system-x86", "ovmf", "xorriso", "mtools", "grub-efi-amd64-bin", "grub-common"],
+    "dnf": ["qemu-system-x86", "edk2-ovmf", "xorriso", "mtools", "grub2-efi-x64-modules", "grub2-tools-extra"],
+    "pacman": ["qemu-system-x86", "edk2-ovmf", "libisoburn", "mtools", "grub"],
+    "zypper": ["qemu-x86", "qemu-ovmf-x86_64", "xorriso", "mtools", "grub2-x86_64-efi"],
+}
+INSTALL = {
+    "apt-get": ["apt-get", "install", "-y"],
+    "dnf": ["dnf", "install", "-y"],
+    "pacman": ["pacman", "-S", "--needed", "--noconfirm"],
+    "zypper": ["zypper", "--non-interactive", "install"],
+}
+
+
+def find_tools():
+    return {
         "mkrescue": which("grub-mkrescue") or which("grub2-mkrescue"),
         "lib": next((d for d in ("/usr/lib/grub/x86_64-efi", "/usr/lib/grub2/x86_64-efi") if Path(d).is_dir()), None),
         "ovmf": next((f for f in OVMF if Path(f).is_file()), None),
     }
-    missing = [name for name, ok in (("grub-mkrescue", tools["mkrescue"]), ("xorriso", which("xorriso")),
-                                     ("mtools", which("mformat")), ("qemu-system-x86_64", which("qemu-system-x86_64")),
-                                     ("GRUB EFI modules", tools["lib"]), ("OVMF", tools["ovmf"])) if not ok]
-    if missing:
-        raise Error(f"missing: {' '.join(missing)}\n"
-                    "Debian/Ubuntu: sudo apt install qemu-system-x86 ovmf xorriso mtools grub-efi-amd64-bin\n"
-                    "Fedora:        sudo dnf install qemu-system-x86 edk2-ovmf xorriso mtools grub2-efi-x64-modules")
-    return tools
+
+
+def missing():
+    tools = find_tools()
+    return [name for name, ok in (("grub-mkrescue", tools["mkrescue"]), ("xorriso", which("xorriso")),
+                                  ("mtools", which("mformat")), ("qemu-system-x86_64", which("qemu-system-x86_64")),
+                                  ("GRUB EFI modules", tools["lib"]), ("OVMF", tools["ovmf"])) if not ok]
+
+
+def install_command():
+    manager = next((name for name in INSTALL if which(name)), None)
+    return [*INSTALL[manager], *PACKAGES[manager]] if manager else None
+
+
+def install_requirements():
+    command = install_command()
+    if not command:
+        raise Error("no supported package manager found (apt, dnf, pacman, zypper): install the tools by hand")
+    if as_root(command) != 0:
+        raise Error(f"installing the test tools failed: {' '.join(command)}")
+
+
+def ask_install(needed):
+    command = install_command()
+    if not command or not sys.stdin.isatty():
+        return False
+    print(f"The test needs: {', '.join(needed)}")
+    print(f"They can be installed with: sudo {' '.join(command)}")
+    try:
+        answer = input("Install them now? [Y/n] ").strip().lower()
+    except EOFError:
+        return False
+    return answer in ("", "y", "yes", "o", "oui")
+
+
+def requirements(interactive=False):
+    needed = missing()
+    if needed and interactive and ask_install(needed):
+        install_requirements()
+        needed = missing()
+    if needed:
+        command = install_command()
+        hint = (f"Install them with: sudo {' '.join(command)}\nor run: moderne-boot test --install-deps" if command
+                else "Install them with your package manager (qemu, OVMF, xorriso, mtools, GRUB EFI modules).")
+        raise Error(f"missing: {', '.join(needed)}\n{hint}")
+    return find_tools()
 
 
 def stub_entries(text):
@@ -153,8 +206,15 @@ def screenshot(command, work, target):
 def main(args):
     parser = argparse.ArgumentParser(prog="moderne-boot test")
     parser.add_argument("--screenshot", type=Path)
+    parser.add_argument("--install-deps", action="store_true")
     options = parser.parse_args(args)
-    tools = requirements()
+    if options.install_deps:
+        if missing():
+            install_requirements()
+            requirements()
+        print("The test tools are installed.")
+        return 0
+    tools = requirements(interactive=not options.screenshot)
     work = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "moderne-boot/test"
     root = work / "root"
     prepare_root(root)
