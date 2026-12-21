@@ -10,6 +10,8 @@ BuildArch:      noarch
 %global app_id  io.github.ibrahimdans.ModerneBoot
 Requires:       python3 >= 3.9
 Requires:       grub2-tools
+# The boot entry filter runs awk: declare it instead of relying on the base install.
+Requires:       /usr/bin/awk
 Recommends:     newt
 Recommends:     python3-gobject
 Recommends:     gtk4
