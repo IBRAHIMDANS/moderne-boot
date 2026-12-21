@@ -275,6 +275,13 @@ class ValidationTest(Sandbox):
             result = cli(self.root, "install", pair)
             self.assertEqual(result.returncode, 1, pair)
 
+    def test_empty_gfxmode_uses_the_detected_resolution(self):
+        # The default GFXMODE is empty: install must pass the settings check and fill it in.
+        result = cli(self.root, "install", env={"GFXMODE": ""})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = (Path(self.root) / "etc/default/grub").read_text()
+        self.assertRegex(text, r"GRUB_GFXMODE=\S*auto")
+
     def test_default_entry_cannot_run_commands(self):
         cli(self.root, "install", "DEFAULT_ENTRY=Win$(touch /tmp/x)`id`'")
         text = (Path(self.root) / "etc/default/grub").read_text()

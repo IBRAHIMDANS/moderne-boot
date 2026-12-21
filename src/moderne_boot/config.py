@@ -113,7 +113,8 @@ def validate(settings, data_dir, prefix=""):
         errors.append(f"unknown FONT '{settings['FONT']}' (inter, noto, dejavu)")
     if settings["THEME_LANG"] not in ("auto", "en", "fr", "es", "de", "it", "pt"):
         errors.append("THEME_LANG must be auto, en, fr, es, de, it or pt")
-    if not re.fullmatch(r"auto|[0-9]+x[0-9]+(x[0-9]+)?(,[0-9]+x[0-9]+(x[0-9]+)?)*(,auto)?", settings["GFXMODE"]):
+    # Empty is the default: the installer fills in the detected resolution after this check.
+    if settings["GFXMODE"] and not re.fullmatch(r"auto|[0-9]+x[0-9]+(x[0-9]+)?(,[0-9]+x[0-9]+(x[0-9]+)?)*(,auto)?", settings["GFXMODE"]):
         errors.append("GFXMODE must look like 1920x1080 or auto")
     if any(c in settings["TITLE"] for c in '"\\\n'):
         errors.append("TITLE cannot contain double quotes or backslashes")
