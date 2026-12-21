@@ -56,7 +56,17 @@ class TestToolsTest(unittest.TestCase):
         with mock.patch.object(sys, "stdin", stdin), mock.patch("builtins.input", return_value=""), \
                 redirect_stdout(io.StringIO()), self.assertRaises(Error):
             vmtest.requirements(interactive=True)
-        self.as_root.assert_called_once_with(vmtest.install_command())
+        self.assertEqual(self.as_root.call_args_list,
+                         [mock.call(["apt-get", "update"]), mock.call(vmtest.install_command())])
+
+    def test_only_apt_refreshes_its_lists_first(self):
+        # Old apt lists give 404s; dnf and zypper refresh stale metadata themselves,
+        # and pacman -Sy without -u would be a partial upgrade.
+        for manager in ("dnf", "zypper", "pacman"):
+            self.use(manager)
+            self.as_root.reset_mock()
+            vmtest.install_requirements()
+            self.as_root.assert_called_once_with(vmtest.install_command())
 
     def test_terminal_answer_no_installs_nothing(self):
         self.use("dnf")

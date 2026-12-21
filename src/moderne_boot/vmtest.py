@@ -40,6 +40,9 @@ INSTALL = {
     "pacman": ["pacman", "-S", "--needed", "--noconfirm"],
     "zypper": ["zypper", "--non-interactive", "install"],
 }
+# apt installs from its local lists, which 404 once they are old: refresh them first.
+# dnf and zypper refresh stale metadata themselves; pacman -Sy alone is a partial upgrade.
+REFRESH = {"apt-get": ["apt-get", "update"]}
 
 
 def find_tools():
@@ -66,6 +69,8 @@ def install_requirements():
     command = install_command()
     if not command:
         raise Error("no supported package manager found (apt, dnf, pacman, zypper): install the tools by hand")
+    if command[0] in REFRESH:
+        as_root(REFRESH[command[0]])  # offline, the install may still work from the cache
     if as_root(command) != 0:
         raise Error(f"installing the test tools failed: {' '.join(command)}")
 
