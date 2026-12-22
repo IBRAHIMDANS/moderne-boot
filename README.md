@@ -53,7 +53,7 @@
 ## Quick start
 
 ```bash
-sudo apt install ./moderne-boot_1.0.0_all.deb   # Debian, Ubuntu, Mint, Pop!_OS…
+sudo apt install ./moderne-boot_1.0.1_all.deb   # Debian, Ubuntu, Mint, Pop!_OS…
 moderne-boot install --dry-run                  # see what would change, nothing is touched
 moderne-boot                                    # pick a style, then « Apply »
 ```
@@ -191,7 +191,7 @@ never copied or run.
 **With the Debian/Ubuntu package** (from the Releases page), then apply the theme from the manager:
 
 ```bash
-sudo apt install ./moderne-boot_1.0.0_all.deb && moderne-boot
+sudo apt install ./moderne-boot_1.0.1_all.deb && moderne-boot
 ```
 
 **Arch Linux and Fedora**: `packaging/arch/PKGBUILD` (`makepkg -si`) and `packaging/rpm/moderne-boot.spec`

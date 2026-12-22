@@ -53,7 +53,7 @@
 ## Démarrage rapide
 
 ```bash
-sudo apt install ./moderne-boot_1.0.0_all.deb   # Debian, Ubuntu, Mint, Pop!_OS…
+sudo apt install ./moderne-boot_1.0.1_all.deb   # Debian, Ubuntu, Mint, Pop!_OS…
 moderne-boot install --dry-run                  # voir ce qui changerait, rien n'est modifié
 moderne-boot                                    # choisir un style, puis « Appliquer »
 ```
@@ -198,7 +198,7 @@ avec le thème ne sont jamais copiés ni exécutés.
 **Avec le paquet Debian/Ubuntu** (page Releases), puis appliquer le thème depuis le gestionnaire :
 
 ```bash
-sudo apt install ./moderne-boot_1.0.0_all.deb && moderne-boot
+sudo apt install ./moderne-boot_1.0.1_all.deb && moderne-boot
 ```
 
 **Arch Linux et Fedora** : `packaging/arch/PKGBUILD` (`makepkg -si`) et

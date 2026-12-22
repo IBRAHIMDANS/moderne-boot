@@ -1,5 +1,5 @@
 Name:           moderne-boot
-Version:        1.0.0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        Modern boot theme for GRUB, Plymouth and rEFInd, with a settings manager
 License:        MIT
@@ -54,5 +54,8 @@ fi
 %{_datadir}/zsh/site-functions/_moderne-boot
 
 %changelog
+* Mon Dec 22 2026 Ibrahima DANSOKO <25392908+IBRAHIMDANS@users.noreply.github.com> - 1.0.1-1
+- Remove the archive copy on install, declare awk
+
 * Sun Dec 21 2026 Ibrahima DANSOKO <25392908+IBRAHIMDANS@users.noreply.github.com> - 1.0.0-1
 - First package

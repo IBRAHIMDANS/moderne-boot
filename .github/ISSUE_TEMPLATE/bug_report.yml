@@ -20,7 +20,7 @@ body:
     id: version
     attributes:
       label: moderne-boot version
-      placeholder: 1.0.0 (.deb, binary or from source)
+      placeholder: 1.0.1 (.deb, binary or from source)
     validations:
       required: true
   - type: input

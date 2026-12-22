@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 — 2026-12-22
+
+### Fixes
+- An empty `GFXMODE` (the default) no longer fails the settings check: the detected resolution is used.
+- Installing the `.deb`, RPM or Arch package removes an older archive install from `/usr/local`,
+  which used to shadow the packaged command, and points the apt, pacman and systemd hooks to `/usr/bin`.
+- Background images are decoded as the desktop user instead of root.
+- `test --install-deps` refreshes the apt lists before installing the test tools.
+- The RPM declares its `awk` dependency.
+
+### Development
+- Snapshot tests compare GRUB fonts by header and characters, so they pass with GRUB 2.12 and 2.14.
+- The archive install tests no longer depend on the package installed on the machine.
+- The asset build hides the grub-mkfont font feature warnings.
+
 ## 1.0.0 — 2026-12-21
 
 First public release.

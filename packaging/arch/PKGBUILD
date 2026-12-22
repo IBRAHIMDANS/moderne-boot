@@ -1,5 +1,5 @@
 pkgname=moderne-boot
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Modern boot theme for GRUB, Plymouth and rEFInd, with a settings manager"
 arch=('any')
